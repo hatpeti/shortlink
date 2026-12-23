@@ -97,6 +97,25 @@
   .feat h3{font-size:16px;margin:0 0 6px;font-weight:700}
   .feat p{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
 
+  /* More options */
+  .more{margin:2px 0 4px}
+  .more summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600;list-style:none;display:inline-block;padding:4px 0;user-select:none}
+  .more summary::-webkit-details-marker{display:none}
+  .optgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  .optgrid input{padding:12px 14px;font-size:14px}
+  .optgrid .full{grid-column:1 / -1}
+  @media(max-width:520px){.optgrid{grid-template-columns:1fr}}
+
+  /* Password / expiry overlay */
+  .overlay{position:fixed;inset:0;background:rgba(15,25,50,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+  .overlay.show{display:flex}
+  .ovcard{background:#fff;border-radius:18px;padding:24px;max-width:380px;width:100%;box-shadow:var(--shadow);text-align:center}
+  .ovcard h3{margin:0 0 6px;font-size:19px}
+  .ovcard p{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .ovcard input{width:100%;margin-bottom:10px}
+  .ovcard .btn-primary{width:100%}
+  .ovcard .err{color:#e5484d;font-size:13px;margin:-4px 0 10px;display:none}
+
   /* Footer */
   footer{width:100%;max-width:960px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
          color:var(--muted);font-size:12px;margin:34px 0 8px;padding:18px 8px 0;border-top:1px solid var(--line)}
@@ -133,6 +152,15 @@
       <input id="code" placeholder="myvideo" maxlength="24">
       <span class="code-tag">lcm.link/<b id="preview" style="color:var(--txt)">…</b></span>
     </div>
+
+    <details class="more">
+      <summary>⚙ More options — password, expiry, title</summary>
+      <div class="optgrid">
+        <input id="title" placeholder="Title (optional)" maxlength="60">
+        <input id="pw" type="password" placeholder="Password (optional)" autocomplete="new-password">
+        <input id="expiry" type="datetime-local" class="full" title="Expiry date & time (optional)">
+      </div>
+    </details>
 
     <div class="result" id="result">
       <label class="label" style="margin-top:18px">Your short link</label>
@@ -183,6 +211,10 @@
   </footer>
   <div class="toast" id="toast">Copied! ✅</div>
 
+  <div class="overlay" id="overlay">
+    <div class="ovcard" id="ovcard"></div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script>
   const LS_KEY = "shortlink_history_v1";
@@ -192,6 +224,29 @@
 
   function b64url(s){ return btoa(encodeURIComponent(s)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
   function unb64url(s){ try{ return decodeURIComponent(atob(s.replace(/-/g,'+').replace(/_/g,'/'))); }catch(e){ return null; } }
+  function b64urlStr(s){
+    const bytes = new TextEncoder().encode(s); let bin = '';
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function unb64urlStr(s){
+    try{
+      const bin = atob(s.replace(/-/g,'+').replace(/_/g,'/'));
+      const bytes = new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }catch(e){ return null; }
+  }
+  async function sha256hex(s){
+    try{
+      if(window.crypto && crypto.subtle){
+        const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+        return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2,'0'); }).join('');
+      }
+    }catch(e){}
+    let h = 0; for(let i=0;i<s.length;i++){ h = ((h<<5)-h+s.charCodeAt(i))|0; }
+    return 'f' + (h>>>0).toString(16);
+  }
 
   (function initPreview(){
     const codeEl = document.getElementById("code");
@@ -200,33 +255,81 @@
     codeEl.addEventListener("input", upd); upd();
   })();
 
-  (function redirectIfShort(){
-    if(location.hash.length>1){
-      let h = location.hash.slice(1);
-      const dot = h.indexOf('.');
-      const code = dot > 0 ? h.slice(0, dot) : '';
-      const target = unb64url(dot > 0 ? h.slice(dot + 1) : h);
-      if(target && /^https?:\/\//i.test(target)){
-        if(TRACK_URL){
-          try{ fetch(TRACK_URL, { method:'POST', headers:{'Content-Type':'application/json'},
-            body: JSON.stringify({ code: code || target.slice(0,30), url: target }), keepalive: true }); }catch(e){}
-        }
-        setTimeout(function(){ location.replace(target); }, 120);
+  function showOverlay(html){ document.getElementById('ovcard').innerHTML = html; document.getElementById('overlay').classList.add('show'); }
+
+  function askPassword(meta){
+    return new Promise(function(resolve){
+      showOverlay('<h3>🔒 Password required</h3>' + (meta.t ? '<p><b>'+esc(meta.t)+'</b></p>' : '') +
+        '<p>Enter the password to open this link.</p>' +
+        '<input id="ovpw" type="password" placeholder="Password" autocomplete="off">' +
+        '<div class="err" id="ovErr">Wrong password — try again.</div>' +
+        '<button class="btn-primary" id="ovGo">Open link</button>');
+      const inp = document.getElementById('ovpw'); const err = document.getElementById('ovErr');
+      inp.focus();
+      async function attempt(){
+        const h = await sha256hex(inp.value);
+        if(h === meta.p){ document.getElementById('overlay').classList.remove('show'); resolve(true); }
+        else { err.style.display = 'block'; inp.value = ''; inp.focus(); }
       }
+      document.getElementById('ovGo').onclick = attempt;
+      inp.onkeydown = function(e){ if(e.key === 'Enter') attempt(); };
+    });
+  }
+
+  (function redirectIfShort(){
+    if(location.hash.length<=1) return;
+    let h = location.hash.slice(1);
+    const dot = h.indexOf('.');
+    const code = dot > 0 ? h.slice(0, dot) : '';
+    const raw = unb64urlStr(dot > 0 ? h.slice(dot + 1) : h);
+    if(!raw) return;
+    let target = null, meta = {};
+    const s = raw.trim();
+    if(s.charAt(0) === '{'){
+      try{ meta = JSON.parse(s); target = meta.u; }catch(e){}
+    } else {
+      target = s;
+      if(/^https?%3A/i.test(target)){ try{ target = decodeURIComponent(target); }catch(e){} }
     }
+    if(!target || !/^https?:\/\//i.test(target)) return;
+
+    (async function(){
+      if(meta.e && Date.now() > meta.e){
+        showOverlay('<h3>⏰ Link expired</h3><p>This short link is no longer active.</p>');
+        return;
+      }
+      if(meta.p){
+        const ok = await askPassword(meta);
+        if(!ok) return;
+      }
+      if(TRACK_URL){
+        try{ fetch(TRACK_URL, { method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ code: code || target.slice(0,30), url: target }), keepalive: true }); }catch(e){}
+      }
+      setTimeout(function(){ location.replace(target); }, 120);
+    })();
   })();
 
   function loadHistory(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||[]; }catch(e){ return []; } }
   function saveHistory(list){ localStorage.setItem(LS_KEY, JSON.stringify(list.slice(0,50))); }
 
-  function shorten(){
+  async function shorten(){
     let url = document.getElementById("url").value.trim();
     let code = document.getElementById("code").value.trim();
     if(!url){ alert("Enter a URL 👆"); return; }
     if(!/^https?:\/\//i.test(url)) url = "https://" + url;
     if(!code) code = b64url(url).slice(0,6);
 
-    const payload = code + "." + b64url(url);
+    const title = document.getElementById("title").value.trim();
+    const pw = document.getElementById("pw").value;
+    const ex = document.getElementById("expiry").value;
+    const meta = { u: url };
+    if(title) meta.t = title;
+    if(pw) meta.p = await sha256hex(pw);
+    if(ex){ const ms = new Date(ex).getTime(); if(!isNaN(ms)) meta.e = ms; }
+
+    const encoded = (meta.t || meta.p || meta.e) ? b64urlStr(JSON.stringify(meta)) : b64url(url);
+    const payload = code + "." + encoded;
     const short = location.origin + location.pathname + "#" + payload;
     lastShort = short;
 
