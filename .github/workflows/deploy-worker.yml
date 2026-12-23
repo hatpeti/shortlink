@@ -1,4 +1,4 @@
-name: Deploy Cloudflare Worker
+﻿name: Deploy Cloudflare Worker
 
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
             -F 'metadata={"main_module":"worker.js","compatibility_date":"2025-01-01"};type=application/json' \
             -F "worker.js=@worker.js;type=application/javascript+module" -o deploy.json -w "HTTP %{http_code}\n"
           cat deploy.json
-          grep -q '"success":true' deploy.json
+          python3 -c "import json,sys; d=json.load(open('deploy.json')); print('success:', d.get('success')); sys.exit(0 if d.get('success') else 1)"
 
       - name: Push worker secrets (BOT_TOKEN, CHAT_ID)
         env:
@@ -40,5 +40,4 @@ jobs:
             -H "Authorization: Bearer ${CF_TOKEN}" -H "Content-Type: application/json" \
             -d "{\"name\":\"CHAT_ID\",\"text\":\"${CHAT_ID}\",\"type\":\"secret_text\"}" -o s2.json -w "CHAT_ID HTTP %{http_code}\n"
           cat s1.json s2.json
-          grep -q '"success":true' s1.json
-          grep -q '"success":true' s2.json
+          python3 -c "import json,sys; ok=all(json.load(open(f)).get('success') for f in ('s1.json','s2.json')); print('secrets ok:', ok); sys.exit(0 if ok else 1)"
