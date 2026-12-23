@@ -2,22 +2,34 @@
 // On click: sends a screenshot of the target page + click info to the Telegram channel.
 //
 // POST /track  {"code":"...","url":"..."}
-// → screenshot (mshots with browser UA; retries while "Generating Preview" placeholder)
-//   + caption → sendPhoto; fallback: thum.io; final fallback: sendMessage text.
+// → screenshot (mshots with browser UA; retries while "Generating Preview" GIF placeholder)
+//   + caption → sendPhoto; fallback: thum.io (retries, real image only);
+//   final fallback: sendMessage text.
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 
+// Make sure the bytes are a real JPEG / PNG / WebP (reject GIF placeholders / HTML error pages)
+function realImageType(buf) {
+  const b = new Uint8Array(buf.slice(0, 12));
+  if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return "image/jpeg";
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return "image/png";
+  if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+      b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "image/webp";
+  return "";
+}
+
 async function tryMsShots(url) {
   const base = "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(url) + "?w=800&h=500";
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 10; i++) {
     try {
       const resp = await fetch(i === 0 ? base : base + "&r=" + i, { headers: { "User-Agent": UA } });
       const ct = (resp.headers.get("content-type") || "").toLowerCase();
       if (resp.ok && /image\/(jpeg|jpg|png|webp)/.test(ct)) {
         const buf = await resp.arrayBuffer();
-        if (buf.byteLength > 12000) {   // placeholder "Generating Preview..." GIF is ~8.7 KB
-          return { ok: true, bytes: buf, type: ct.split(";")[0] };
+        const type = realImageType(buf);
+        if (type && buf.byteLength > 15000) {
+          return { ok: true, bytes: buf, type };
         }
       }
     } catch (e) {}
@@ -27,14 +39,21 @@ async function tryMsShots(url) {
 }
 
 async function tryThum(url) {
-  try {
-    const resp = await fetch("https://image.thum.io/get/nojs/width/800/" + url, { headers: { "User-Agent": UA } });
-    const ct = (resp.headers.get("content-type") || "").toLowerCase();
-    if (resp.ok && ct.startsWith("image/")) {
-      const buf = await resp.arrayBuffer();
-      if (buf.byteLength > 12000) return { ok: true, bytes: buf, type: ct.split(";")[0] };
-    }
-  } catch (e) {}
+  const base = "https://image.thum.io/get/nojs/width/800/" + url;
+  for (let i = 0; i < 4; i++) {
+    try {
+      const resp = await fetch(i === 0 ? base : base + "?r=" + i, { headers: { "User-Agent": UA } });
+      const ct = (resp.headers.get("content-type") || "").toLowerCase();
+      if (resp.ok && /image\/(jpeg|jpg|png|webp)/.test(ct)) {
+        const buf = await resp.arrayBuffer();
+        const type = realImageType(buf);
+        if (type && buf.byteLength > 15000) {
+          return { ok: true, bytes: buf, type };
+        }
+      }
+    } catch (e) {}
+    await sleep(3500);
+  }
   return { ok: false };
 }
 
@@ -74,10 +93,11 @@ export default {
       if (!shot.ok) shot = await tryThum(url);
       if (shot.ok) {
         try {
+          const ext = shot.type === "image/png" ? "png" : (shot.type === "image/webp" ? "webp" : "jpg");
           const form = new FormData();
           form.append("chat_id", env.CHAT_ID);
           form.append("caption", caption);
-          form.append("photo", new Blob([shot.bytes], { type: shot.type || "image/jpeg" }), "screenshot.jpg");
+          form.append("photo", new Blob([shot.bytes], { type: shot.type }), "screenshot." + ext);
           const pr = await fetch(api + "/sendPhoto", { method: "POST", body: form });
           const pj = await pr.json().catch(() => ({}));
           ok = !!pj.ok;
