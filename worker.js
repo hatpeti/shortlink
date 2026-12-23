@@ -1,9 +1,8 @@
-// Cloudflare Worker â€” short link click tracker â†’ Telegram channel
-// Deploy at: Workers & Pages â†’ Create Worker â†’ paste this â†’ Deploy
-// Add secrets/vars: BOT_TOKEN (your bot token), CHAT_ID (-1006064149398)
+// Cloudflare Worker — short link click tracker → Telegram channel
+// On click: sends a screenshot of the target page + click info to the Telegram channel.
 //
 // POST /track  {"code":"...","url":"..."}
-// â†’ sends:  ðŸ”— Click! code=<code> url=<url>  to the Telegram channel
+// → sendPhoto(screenshot of url via mshots, caption = click info) ; fallback to sendMessage
 
 export default {
   async fetch(request, env) {
@@ -26,22 +25,43 @@ export default {
     const ip = request.headers.get("CF-Connecting-IP") || "?";
     const country = request.headers.get("CF-IPCountry") || "?";
 
-    const text =
-      "ðŸ”— Short link clicked\n" +
-      "ðŸ·ï¸ Code: " + code + "\n" +
-      "ðŸŒ Target: " + url + "\n" +
-      "ðŸ“ Country: " + country + " | IP: " + ip;
+    const caption =
+      "🔗 New click!\n" +
+      "🏷 Code: " + code + "\n" +
+      "🌐 Link: " + url + "\n" +
+      "📍 " + country + " · " + ip;
 
-    const tg = await fetch(
-      "https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendMessage",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: env.CHAT_ID, text: text, disable_web_page_preview: true }),
-      }
-    );
+    const api = "https://api.telegram.org/bot" + env.BOT_TOKEN;
+    let ok = false;
 
-    return new Response(JSON.stringify({ ok: tg.ok }), {
+    // Screenshot of the target page (free mshots service) → sendPhoto
+    if (/^https?:\/\//i.test(url)) {
+      try {
+        const shot = "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(url) + "?w=800&h=500";
+        const pr = await fetch(api + "/sendPhoto", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: env.CHAT_ID, photo: shot, caption: caption }),
+        });
+        const pj = await pr.json().catch(() => ({}));
+        ok = !!pj.ok;
+      } catch (e) {}
+    }
+
+    // Fallback: plain text message if the screenshot could not be sent
+    if (!ok) {
+      try {
+        const mr = await fetch(api + "/sendMessage", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: env.CHAT_ID, text: caption, disable_web_page_preview: true }),
+        });
+        const mj = await mr.json().catch(() => ({}));
+        ok = !!mj.ok;
+      } catch (e) {}
+    }
+
+    return new Response(JSON.stringify({ ok }), {
       status: 200,
       headers: { ...cors, "Content-Type": "application/json" },
     });
