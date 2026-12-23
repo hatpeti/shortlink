@@ -107,10 +107,13 @@
   function b64url(s){ return btoa(encodeURIComponent(s)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
   function unb64url(s){ try{ return decodeURIComponent(atob(s.replace(/-/g,'+').replace(/_/g,'/'))); }catch(e){ return null; } }
 
-  // If this page is opened as a short link (#<payload>), redirect immediately.
+  // If this page is opened as a short link (#[code.]<payload>), redirect immediately.
   (function redirectIfShort(){
     if(location.hash.length>1){
-      const target = unb64url(location.hash.slice(1));
+      let h = location.hash.slice(1);
+      // Site links have "#code.payload"; bot links have "#payload". Strip the optional "code."
+      const dot = h.indexOf('.');
+      const target = unb64url(dot > 0 ? h.slice(dot + 1) : h);
       if(target && /^https?:\/\//i.test(target)){ location.replace(target); }
     }
   })();
