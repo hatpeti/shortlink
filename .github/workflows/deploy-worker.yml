@@ -1,4 +1,4 @@
-﻿name: Deploy Cloudflare Worker
+name: Deploy Cloudflare Worker
 
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
         run: |
           curl -sS -X PUT "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/workers/scripts/kmainworkerklink-tracker" \
             -H "Authorization: Bearer ${CF_TOKEN}" \
-            -F 'metadata={"main_module":"worker.js","compatibility_date":"2025-01-01"};type=application/json' \
+            -F 'metadata={"main_module":"worker.js","compatibility_date":"2025-01-01","bindings":[{"type":"kv_namespace","name":"KV","namespace_id":"1805968029b94aca8e13765ca03ab5fb"}]};type=application/json' \
             -F "worker.js=@worker.js;type=application/javascript+module" -o deploy.json -w "HTTP %{http_code}\n"
           cat deploy.json
           python3 -c "import json,sys; d=json.load(open('deploy.json')); print('success:', d.get('success')); sys.exit(0 if d.get('success') else 1)"
