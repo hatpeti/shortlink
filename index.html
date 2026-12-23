@@ -85,6 +85,7 @@
   .hitem a b{color:var(--accent)}
   .hitem .del{cursor:pointer;color:var(--muted);font-weight:700;padding:0 4px}
   .hitem .del:hover{color:#e5484d}
+  .hitem{border:1px solid var(--line)}
 
   /* Features grid */
   .features{width:100%;max-width:960px;margin-top:46px}
@@ -97,6 +98,9 @@
   .feat h3{font-size:16px;margin:0 0 6px;font-weight:700}
   .feat p{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
 
+  .hitem .hbtn{cursor:pointer;color:var(--muted);padding:0 3px;font-size:13px}
+  .hitem .hbtn:hover{color:var(--accent)}
+  .hitem .cnum{color:var(--muted);font-size:12px;white-space:nowrap}
   /* More options */
   .more{margin:2px 0 4px}
   .more summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600;list-style:none;display:inline-block;padding:4px 0;user-select:none}
@@ -137,7 +141,7 @@
 
   <div class="hero">
     <h1>Shorten your links <b>instantly</b></h1>
-    <p>Free URL shortener · custom codes · QR codes · click tracking · no signup, no server.</p>
+    <p>Free URL shortener · custom codes · QR codes · click tracking · edit &amp; delete · global links.</p>
   </div>
 
   <div class="card">
@@ -181,13 +185,13 @@
       </div>
 
       <div class="stats">
-        <div class="stat"><b id="clicks">0</b><small>Clicks (this browser)</small></div>
-        <div class="stat"><b id="totalLinks">0</b><small>Total links</small></div>
+        <div class="stat"><b id="clicks">0</b><small>Clicks (global)</small></div>
+        <div class="stat"><b id="totalLinks">0</b><small>Total links (global)</small></div>
       </div>
     </div>
 
     <div class="history" id="history" style="display:none">
-      <h3>📜 Your links (saved in this browser)</h3>
+      <h3>📜 Your links — global (KV) · ✏️ edit · ✕ delete</h3>
       <div id="hlist"></div>
     </div>
   </div>
@@ -218,9 +222,13 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script>
   const LS_KEY = "shortlink_history_v1";
-  const TRACK_URL = "https://kmainworkerklink-tracker.bomisaknerosn.workers.dev/track";
+  const API = "https://kmainworkerklink-tracker.bomisaknerosn.workers.dev";
+  const TRACK_URL = API + "/track";
   const SHORT_DOMAIN = "lcm.link";
   let lastShort = "";
+  let curCode = "";
+  let curMeta = null;      // {needPassword, wrong, title}
+  let curPh = "";          // password hash kept in memory (so second open skips prompt)
 
   function b64url(s){ return btoa(encodeURIComponent(s)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
   function unb64url(s){ try{ return decodeURIComponent(atob(s.replace(/-/g,'+').replace(/_/g,'/'))); }catch(e){ return null; } }
@@ -247,6 +255,7 @@
     let h = 0; for(let i=0;i<s.length;i++){ h = ((h<<5)-h+s.charCodeAt(i))|0; }
     return 'f' + (h>>>0).toString(16);
   }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
   (function initPreview(){
     const codeEl = document.getElementById("code");
@@ -256,6 +265,7 @@
   })();
 
   function showOverlay(html){ document.getElementById('ovcard').innerHTML = html; document.getElementById('overlay').classList.add('show'); }
+  function hideOverlay(){ document.getElementById('overlay').classList.remove('show'); }
 
   function askPassword(meta){
     return new Promise(function(resolve){
@@ -268,7 +278,7 @@
       inp.focus();
       async function attempt(){
         const h = await sha256hex(inp.value);
-        if(h === meta.p){ document.getElementById('overlay').classList.remove('show'); resolve(true); }
+        if(h === meta.p){ hideOverlay(); resolve(true); }
         else { err.style.display = 'block'; inp.value = ''; inp.focus(); }
       }
       document.getElementById('ovGo').onclick = attempt;
@@ -276,13 +286,11 @@
     });
   }
 
-  (function redirectIfShort(){
-    if(location.hash.length<=1) return;
-    let h = location.hash.slice(1);
+  function legacyRedirect(h){
     const dot = h.indexOf('.');
     const code = dot > 0 ? h.slice(0, dot) : '';
     const raw = unb64urlStr(dot > 0 ? h.slice(dot + 1) : h);
-    if(!raw) return;
+    if(!raw) return false;
     let target = null, meta = {};
     const s = raw.trim();
     if(s.charAt(0) === '{'){
@@ -291,7 +299,7 @@
       target = s;
       if(/^https?%3A/i.test(target)){ try{ target = decodeURIComponent(target); }catch(e){} }
     }
-    if(!target || !/^https?:\/\//i.test(target)) return;
+    if(!target || !/^https?:\/\//i.test(target)) return false;
 
     (async function(){
       if(meta.e && Date.now() > meta.e){
@@ -308,37 +316,197 @@
       }
       setTimeout(function(){ location.replace(target); }, 120);
     })();
-  })();
+    return true;
+  }
+
+  function cleanHash(){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} }
+
+  function kvRedirect(code){
+    curCode = code;
+    (async function(){
+      async function resolve(ph){
+        try{
+          const r = await fetch(API + '/api/resolve', { method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ code: code, ph: ph || '' }) });
+          return await r.json();
+        }catch(e){ return { ok:false, error:'network' }; }
+      }
+      let res = await resolve(curPh);
+      if(res.ok){
+        curPh = curPh; // keep
+        if(TRACK_URL){
+          try{ fetch(TRACK_URL, { method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ code: code, url: res.url }), keepalive: true }); }catch(e){}
+        }
+        setTimeout(function(){ location.replace(res.url); }, 120);
+        return;
+      }
+      if(res.needPassword){
+        curMeta = res;
+        curPh = '';
+        showOverlay('<h3>🔒 Password required</h3>' + (res.title ? '<p><b>'+esc(res.title)+'</b></p>' : '') +
+          '<p>Enter the password to open this link.</p>' +
+          '<input id="ovpw" type="password" placeholder="Password" autocomplete="off">' +
+          '<div class="err" id="ovErr">Wrong password — try again.</div>' +
+          '<button class="btn-primary" id="ovGo">Open link</button>');
+        const inp = document.getElementById('ovpw'); const err = document.getElementById('ovErr');
+        inp.focus();
+        async function attempt(){
+          const ph = await sha256hex(inp.value);
+          document.getElementById('ovGo').disabled = true;
+          const r2 = await resolve(ph);
+          document.getElementById('ovGo').disabled = false;
+          if(r2.ok){
+            curPh = ph;
+            hideOverlay();
+            if(TRACK_URL){
+              try{ fetch(TRACK_URL, { method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({ code: code, url: r2.url }), keepalive: true }); }catch(e){}
+            }
+            setTimeout(function(){ location.replace(r2.url); }, 120);
+          } else { err.style.display = 'block'; inp.value = ''; inp.focus(); }
+        }
+        document.getElementById('ovGo').onclick = attempt;
+        inp.onkeydown = function(e){ if(e.key === 'Enter') attempt(); };
+        return;
+      }
+      if(res.error === 'expired'){
+        showOverlay('<h3>⏰ Link expired</h3><p>This short link is no longer active.</p>');
+      } else if(res.error === 'not_found'){
+        showOverlay('<h3>🔗 Link not found</h3><p>This short link does not exist or was deleted.</p>');
+      } else {
+        showOverlay('<h3>⚠️ Error</h3><p>Could not load the link. Try again later.</p>');
+      }
+    })();
+  }
 
   function loadHistory(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||[]; }catch(e){ return []; } }
   function saveHistory(list){ localStorage.setItem(LS_KEY, JSON.stringify(list.slice(0,50))); }
+
+  function setResult(code, url, isNew){
+    const short = location.origin + location.pathname + "#" + code;
+    lastShort = short;
+    document.getElementById("shortout").textContent = SHORT_DOMAIN + "/" + code;
+    document.getElementById("shortout").href = short;
+    document.getElementById("result").classList.add("show");
+    document.getElementById("clicks").textContent = "0";
+    renderQR(short);
+    if(isNew){
+      let list = loadHistory();
+      list = list.filter(x=>x.code!==code);
+      list.unshift({ code: code, url: url, short: short, when: Date.now() });
+      saveHistory(list);
+    }
+    document.getElementById("totalLinks").textContent = "…";
+    refreshHistory();
+  }
 
   async function shorten(){
     let url = document.getElementById("url").value.trim();
     let code = document.getElementById("code").value.trim();
     if(!url){ alert("Enter a URL 👆"); return; }
-    if(!/^https?:\/\//i.test(url)) url = "https://" + url;
-    if(!code) code = b64url(url).slice(0,6);
-
     const title = document.getElementById("title").value.trim();
     const pw = document.getElementById("pw").value;
     const ex = document.getElementById("expiry").value;
-    const meta = { u: url };
-    if(title) meta.t = title;
-    if(pw) meta.p = await sha256hex(pw);
-    if(ex){ const ms = new Date(ex).getTime(); if(!isNaN(ms)) meta.e = ms; }
 
-    const encoded = (meta.t || meta.p || meta.e) ? b64urlStr(JSON.stringify(meta)) : b64url(url);
-    const payload = code + "." + encoded;
-    const short = location.origin + location.pathname + "#" + payload;
-    lastShort = short;
+    const btn = null;
+    let body = { url: url };
+    if(code) body.code = code;
+    if(title) body.title = title;
+    if(pw) body.password = pw;
+    if(ex){ const ms = new Date(ex).getTime(); if(!isNaN(ms)) body.expiry = ms; }
 
-    document.getElementById("shortout").textContent = SHORT_DOMAIN + "/" + code;
-    document.getElementById("shortout").href = short;
-    document.getElementById("result").classList.add("show");
+    try{
+      const r = await fetch(API + "/short", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
+      const j = await r.json();
+      if(!j.ok){
+        const msgs = { invalid_url:"URL එක හරියට නෑ 👆", invalid_code:"Code එකේ letters/numbers/_/- විතරයි (max 32)", code_taken:"ඒ code එක දැනටමත් තියෙනවා — වෙන code එකක් දෙන්න", kv_not_bound:"KV binding එක නෑ (worker settings බලන්න)", bad_json:"Error" };
+        alert(msgs[j.error] || ("Error: " + j.error));
+        return;
+      }
+      setResult(j.code, j.url, true);
+    }catch(e){
+      alert("Network error — Worker එකට connect වෙන්න බැරි වුණා.");
+    }
+  }
 
-    renderQR(short);
-    recordAndRender(code, url, short);
+  async function editLink(code, opts){
+    opts = opts || {};
+    const r = await fetch(API + "/api/links/" + encodeURIComponent(code), { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(opts) });
+    let j = {};
+    try{ j = await r.json(); }catch(e){}
+    return j;
+  }
+
+  function openEdit(code){
+    let list = loadHistory();
+    let rec = list.find(x=>x.code===code) || { code: code, url: "" };
+    showOverlay('<h3>✏️ Edit link</h3><p><b>'+SHORT_DOMAIN+'/'+esc(code)+'</b></p>' +
+      '<input id="edUrl" placeholder="New target URL" value="'+esc(rec.url||'')+'">' +
+      '<input id="edTitle" placeholder="Title (optional)" value="'+esc(rec.title||'')+'">' +
+      '<input id="edPw" type="password" placeholder="New password (leave blank = keep)" autocomplete="new-password">' +
+      '<div class="err" id="edErr"></div>' +
+      '<button class="btn-primary" id="edSave">Save changes</button>' +
+      '<p style="margin-top:10px"><a href="#" id="edCancel" style="color:var(--muted);font-size:13px">Cancel</a></p>');
+    document.getElementById('edCancel').onclick = function(e){ e.preventDefault(); hideOverlay(); };
+    document.getElementById('edSave').onclick = async function(){
+      const opts = {};
+      const u = document.getElementById('edUrl').value.trim();
+      if(u && u !== rec.url) opts.url = u;
+      const t = document.getElementById('edTitle').value.trim();
+      if(t !== (rec.title||'')) opts.title = t;
+      const pw = document.getElementById('edPw').value;
+      if(pw) opts.password = pw;
+      const j = await editLink(code, opts);
+      if(j.ok){
+        if(opts.url){ rec.url = j.url; const l = loadHistory(); const i = l.findIndex(x=>x.code===code); if(i>=0){ l[i].url = j.url; saveHistory(l); } }
+        hideOverlay(); refreshHistory(); toast("Saved ✅");
+      } else {
+        const e = document.getElementById('edErr'); e.textContent = 'Error: ' + (j.error || 'unknown'); e.style.display = 'block';
+      }
+    };
+  }
+
+  async function delLink(code){
+    if(!confirm("Delete " + SHORT_DOMAIN + "/" + code + " ?")) return;
+    try{
+      const r = await fetch(API + "/api/links/" + encodeURIComponent(code), { method:"DELETE" });
+      const j = await r.json();
+      if(j.ok || j.error === 'not_found'){
+        let list = loadHistory().filter(x=>x.code!==code);
+        saveHistory(list);
+        refreshHistory();
+        toast("Deleted 🗑");
+      } else alert("Error: " + j.error);
+    }catch(e){ alert("Network error"); }
+  }
+
+  async function refreshHistory(){
+    const wrap = document.getElementById("history");
+    const hlist = document.getElementById("hlist");
+    let links = [];
+    try{
+      const r = await fetch(API + "/api/links");
+      const j = await r.json();
+      if(j.ok && Array.isArray(j.links)) links = j.links;
+      else { hlist.innerHTML = '<div style="color:#e5484d;font-size:13px">KV ${j.error || "error"}</div>'; wrap.style.display = "block"; return; }
+    }catch(e){
+      hlist.innerHTML = '<div style="color:#e5484d;font-size:13px">Worker connect වෙන්නේ නෑ</div>'; wrap.style.display = "block"; return;
+    }
+    document.getElementById("totalLinks").textContent = links.length;
+    if(!links.length){ wrap.style.display = "none"; return; }
+    wrap.style.display = "block";
+    hlist.innerHTML = links.map(function(x){
+      const short = location.origin + location.pathname + "#" + x.code;
+      const badges = (x.h ? ' 🔒' : '') + (x.e && Date.now() > x.e ? ' ⏰' : '') + (x.t ? ' · ' + esc(x.t) : '');
+      return '<div class="hitem"><a href="' + short + '" target="_blank"><b>' + SHORT_DOMAIN + '/' + esc(x.code) + '</b>' + badges + ' → ' + esc(x.u) + '</a>' +
+        '<span class="cnum" title="clicks">👁 ' + (x.clicks || 0) + '</span>' +
+        '<span class="hbtn" onclick="openEdit(\'' + esc(x.code) + '\')" title="Edit">✏️</span>' +
+        '<span class="del" onclick="delLink(\'' + esc(x.code) + '\')" title="Delete">✕</span></div>';
+    }).join("");
+    const list = loadHistory();
+    list.forEach(function(x){ if(links.find(function(l){ return l.code === x.code; })) x.url = links.find(function(l){ return l.code === x.code; }).u; });
+    saveHistory(list);
   }
 
   function renderQR(text){
@@ -352,52 +520,24 @@
     const src = img.tagName==="IMG" ? img.src : img.toDataURL("image/png");
     const a = document.createElement("a"); a.href = src; a.download = "shortlink-qr.png"; a.click();
   }
-
-  function recordAndRender(code, url, short){
-    let list = loadHistory();
-    const clicks = (list.find(x=>x.code===code)||{}).clicks || 0;
-    list = list.filter(x=>x.code!==code);
-    list.unshift({ code, url, short, clicks, when:Date.now() });
-    saveHistory(list);
-    document.getElementById("clicks").textContent = clicks;
-    document.getElementById("totalLinks").textContent = list.length;
-    renderHistory();
-  }
-
-  function renderHistory(){
-    const list = loadHistory();
-    const wrap = document.getElementById("history");
-    const hlist = document.getElementById("hlist");
-    if(!list.length){ wrap.style.display="none"; return; }
-    wrap.style.display="block";
-    hlist.innerHTML = list.map(function(x){
-      return '<div class="hitem"><a href="'+x.short+'" target="_blank"><b>'+SHORT_DOMAIN+'/'+esc(x.code)+'</b> → '+esc(x.url)+'</a>'+
-             '<span class="del" onclick="delLink(\''+esc(x.code)+'\')">✕</span></div>';
-    }).join("");
-  }
-  function delLink(code){
-    let list = loadHistory().filter(x=>x.code!==code);
-    saveHistory(list); document.getElementById("totalLinks").textContent = list.length; renderHistory();
-  }
-  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-
   function copyShort(){
     if(!lastShort) return;
-    navigator.clipboard.writeText(lastShort).then(function(){
-      const t = document.getElementById("toast"); t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1500);
-    });
+    navigator.clipboard.writeText(lastShort).then(function(){ toast("Copied! ✅"); });
+  }
+  function toast(msg){
+    const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+    setTimeout(function(){ t.classList.remove("show"); }, 1500);
   }
 
-  (function countClick(){
-    if(location.hash.length>1){
-      const code = location.hash.slice(1).split(".")[0];
-      let list = loadHistory();
-      const rec = list.find(x=>x.code===code);
-      if(rec){ rec.clicks = (rec.clicks||0)+1; saveHistory(list); }
-    }
+  (function route(){
+    if(location.hash.length <= 1) return;
+    const h = location.hash.slice(1);
+    if(h.indexOf('.') > 0){ if(legacyRedirect(h)) return; }
+    const code = decodeURIComponent(h).split('.')[0];
+    if(code) kvRedirect(code);
   })();
 
-  renderHistory();
+  refreshHistory();
   </script>
 </body>
 </html>
