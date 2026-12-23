@@ -1,8 +1,28 @@
 // Cloudflare Worker — short link click tracker → Telegram channel
-// On click: sends a screenshot of the target page + click info to the Telegram channel.
-//
-// POST /track  {"code":"...","url":"..."}
-// → sendPhoto(screenshot of url via mshots, caption = click info) ; fallback to sendMessage
+// On click: fetches a real screenshot of the target page (retries while mshots
+// returns its "Generating Preview..." GIF placeholder), then sends the JPEG
+// + click info caption to the Telegram channel. Falls back to a text message.
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function getRealScreenshot(url) {
+  const shotUrl = "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(url) + "?w=800&h=500";
+  for (let i = 0; i < 8; i++) {
+    try {
+      // Cache-buster only on retries so the first new URL gets generated
+      const resp = await fetch(i === 0 ? shotUrl : shotUrl + "&r=" + i, { cf: { cacheTtl: 0, cacheEverything: false } });
+      const ct = (resp.headers.get("content-type") || "").toLowerCase();
+      if (resp.ok && /image\/(jpeg|jpg|png|webp)/.test(ct)) {
+        const buf = await resp.arrayBuffer();
+        if (buf.byteLength > 12000) {   // placeholder GIF is ~8.7 KB
+          return { ok: true, bytes: buf, type: ct.split(";")[0], tries: i + 1 };
+        }
+      }
+    } catch (e) {}
+    await sleep(2500);
+  }
+  return { ok: false };
+}
 
 export default {
   async fetch(request, env) {
@@ -33,19 +53,22 @@ export default {
 
     const api = "https://api.telegram.org/bot" + env.BOT_TOKEN;
     let ok = false;
+    let shotInfo = "none";
 
-    // Screenshot of the target page (free mshots service) → sendPhoto
     if (/^https?:\/\//i.test(url)) {
       try {
-        const shot = "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(url) + "?w=800&h=500";
-        const pr = await fetch(api + "/sendPhoto", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: env.CHAT_ID, photo: shot, caption: caption }),
-        });
-        const pj = await pr.json().catch(() => ({}));
-        ok = !!pj.ok;
-      } catch (e) {}
+        const shot = await getRealScreenshot(url);
+        shotInfo = shot.ok ? ("jpeg " + shot.bytes.byteLength + "B tries=" + shot.tries) : "not-ready";
+        if (shot.ok) {
+          const form = new FormData();
+          form.append("chat_id", env.CHAT_ID);
+          form.append("caption", caption);
+          form.append("photo", new Blob([shot.bytes], { type: shot.type || "image/jpeg" }), "screenshot.jpg");
+          const pr = await fetch(api + "/sendPhoto", { method: "POST", body: form });
+          const pj = await pr.json().catch(() => ({}));
+          ok = !!pj.ok;
+        }
+      } catch (e) { shotInfo = "error:" + e.message; }
     }
 
     // Fallback: plain text message if the screenshot could not be sent
@@ -61,7 +84,7 @@ export default {
       } catch (e) {}
     }
 
-    return new Response(JSON.stringify({ ok }), {
+    return new Response(JSON.stringify({ ok, shot: shotInfo }), {
       status: 200,
       headers: { ...cors, "Content-Type": "application/json" },
     });
