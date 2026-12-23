@@ -67,6 +67,7 @@ export default {
 
     const api = "https://api.telegram.org/bot" + env.BOT_TOKEN;
     let ok = false;
+    let mode = "text";
 
     if (/^https?:\/\//i.test(url)) {
       let shot = await tryMsShots(url);
@@ -80,6 +81,7 @@ export default {
           const pr = await fetch(api + "/sendPhoto", { method: "POST", body: form });
           const pj = await pr.json().catch(() => ({}));
           ok = !!pj.ok;
+          if (ok) mode = "photo";
         } catch (e) {}
       }
     }
@@ -97,7 +99,7 @@ export default {
       } catch (e) {}
     }
 
-    return new Response(JSON.stringify({ ok }), {
+    return new Response(JSON.stringify({ ok, mode }), {
       status: 200,
       headers: { ...cors, "Content-Type": "application/json" },
     });
