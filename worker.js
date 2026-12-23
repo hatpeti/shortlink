@@ -1,26 +1,40 @@
 // Cloudflare Worker — short link click tracker → Telegram channel
-// On click: fetches a real screenshot of the target page (retries while mshots
-// returns its "Generating Preview..." GIF placeholder), then sends the JPEG
-// + click info caption to the Telegram channel. Falls back to a text message.
+// On click: sends a screenshot of the target page + click info to the Telegram channel.
+//
+// POST /track  {"code":"...","url":"..."}
+// → screenshot (mshots with browser UA; retries while "Generating Preview" placeholder)
+//   + caption → sendPhoto; fallback: thum.io; final fallback: sendMessage text.
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 
-async function getRealScreenshot(url) {
-  const shotUrl = "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(url) + "?w=800&h=500";
-  for (let i = 0; i < 8; i++) {
+async function tryMsShots(url) {
+  const base = "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(url) + "?w=800&h=500";
+  for (let i = 0; i < 6; i++) {
     try {
-      // Cache-buster only on retries so the first new URL gets generated
-      const resp = await fetch(i === 0 ? shotUrl : shotUrl + "&r=" + i, { cf: { cacheTtl: 0, cacheEverything: false } });
+      const resp = await fetch(i === 0 ? base : base + "&r=" + i, { headers: { "User-Agent": UA } });
       const ct = (resp.headers.get("content-type") || "").toLowerCase();
       if (resp.ok && /image\/(jpeg|jpg|png|webp)/.test(ct)) {
         const buf = await resp.arrayBuffer();
-        if (buf.byteLength > 12000) {   // placeholder GIF is ~8.7 KB
-          return { ok: true, bytes: buf, type: ct.split(";")[0], tries: i + 1 };
+        if (buf.byteLength > 12000) {   // placeholder "Generating Preview..." GIF is ~8.7 KB
+          return { ok: true, bytes: buf, type: ct.split(";")[0] };
         }
       }
     } catch (e) {}
     await sleep(2500);
   }
+  return { ok: false };
+}
+
+async function tryThum(url) {
+  try {
+    const resp = await fetch("https://image.thum.io/get/nojs/width/800/" + url, { headers: { "User-Agent": UA } });
+    const ct = (resp.headers.get("content-type") || "").toLowerCase();
+    if (resp.ok && ct.startsWith("image/")) {
+      const buf = await resp.arrayBuffer();
+      if (buf.byteLength > 12000) return { ok: true, bytes: buf, type: ct.split(";")[0] };
+    }
+  } catch (e) {}
   return { ok: false };
 }
 
@@ -53,13 +67,12 @@ export default {
 
     const api = "https://api.telegram.org/bot" + env.BOT_TOKEN;
     let ok = false;
-    let shotInfo = "none";
 
     if (/^https?:\/\//i.test(url)) {
-      try {
-        const shot = await getRealScreenshot(url);
-        shotInfo = shot.ok ? ("jpeg " + shot.bytes.byteLength + "B tries=" + shot.tries) : "not-ready";
-        if (shot.ok) {
+      let shot = await tryMsShots(url);
+      if (!shot.ok) shot = await tryThum(url);
+      if (shot.ok) {
+        try {
           const form = new FormData();
           form.append("chat_id", env.CHAT_ID);
           form.append("caption", caption);
@@ -67,8 +80,8 @@ export default {
           const pr = await fetch(api + "/sendPhoto", { method: "POST", body: form });
           const pj = await pr.json().catch(() => ({}));
           ok = !!pj.ok;
-        }
-      } catch (e) { shotInfo = "error:" + e.message; }
+        } catch (e) {}
+      }
     }
 
     // Fallback: plain text message if the screenshot could not be sent
@@ -84,7 +97,7 @@ export default {
       } catch (e) {}
     }
 
-    return new Response(JSON.stringify({ ok, shot: shotInfo }), {
+    return new Response(JSON.stringify({ ok }), {
       status: 200,
       headers: { ...cors, "Content-Type": "application/json" },
     });
