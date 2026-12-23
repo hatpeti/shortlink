@@ -2,3 +2,7 @@ name = "kmainworkerklink-tracker"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 workers_dev = true
+
+[[kv_namespaces]]
+binding = "KV"
+id = "1805968029b94aca8e13765ca03ab5fb"
