@@ -438,9 +438,14 @@
     return j;
   }
 
-  function openEdit(code){
+  async function openEdit(code){
     let list = loadHistory();
     let rec = list.find(x=>x.code===code) || { code: code, url: "" };
+    try{
+      const r = await fetch(API + "/api/links/" + encodeURIComponent(code));
+      const j = await r.json();
+      if(j.ok){ rec = { code: code, url: j.u || rec.url, title: j.t || "" }; }
+    }catch(e){}
     showOverlay('<h3>✏️ Edit link</h3><p><b>'+SHORT_DOMAIN+'/'+esc(code)+'</b></p>' +
       '<input id="edUrl" placeholder="New target URL" value="'+esc(rec.url||'')+'">' +
       '<input id="edTitle" placeholder="Title (optional)" value="'+esc(rec.title||'')+'">' +
@@ -489,7 +494,7 @@
       const r = await fetch(API + "/api/links");
       const j = await r.json();
       if(j.ok && Array.isArray(j.links)) links = j.links;
-      else { hlist.innerHTML = '<div style="color:#e5484d;font-size:13px">KV ${j.error || "error"}</div>'; wrap.style.display = "block"; return; }
+      else { hlist.innerHTML = '<div style="color:#e5484d;font-size:13px">KV ' + esc(j.error || 'error') + '</div>'; wrap.style.display = "block"; return; }
     }catch(e){
       hlist.innerHTML = '<div style="color:#e5484d;font-size:13px">Worker connect වෙන්නේ නෑ</div>'; wrap.style.display = "block"; return;
     }
