@@ -102,19 +102,27 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script>
   const LS_KEY = "shortlink_history_v1";
+  const TRACK_URL = ""; // â† Cloudflare Worker URL à¶‘à¶š à¶¸à·™à¶­à¶± à¶¯à·à¶±à·Šà¶± (à¶‹à¶¯à·: "https://xxxx.workers.dev/track")
   let lastShort = "";
 
   function b64url(s){ return btoa(encodeURIComponent(s)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
   function unb64url(s){ try{ return decodeURIComponent(atob(s.replace(/-/g,'+').replace(/_/g,'/'))); }catch(e){ return null; } }
 
-  // If this page is opened as a short link (#[code.]<payload>), redirect immediately.
+  // If this page is opened as a short link (#[code.]<payload>), log the click and redirect immediately.
   (function redirectIfShort(){
     if(location.hash.length>1){
       let h = location.hash.slice(1);
       // Site links have "#code.payload"; bot links have "#payload". Strip the optional "code."
       const dot = h.indexOf('.');
+      const code = dot > 0 ? h.slice(0, dot) : '';
       const target = unb64url(dot > 0 ? h.slice(dot + 1) : h);
-      if(target && /^https?:\/\//i.test(target)){ location.replace(target); }
+      if(target && /^https?:\/\//i.test(target)){
+        if(TRACK_URL){
+          try{ fetch(TRACK_URL, { method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ code: code || target.slice(0,30), url: target }), keepalive: true }); }catch(e){}
+        }
+        setTimeout(function(){ location.replace(target); }, 120);
+      }
     }
   })();
 
