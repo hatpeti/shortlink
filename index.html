@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShortLink â€” free URL shortener</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --txt:#e2e8f0; --accent:#38bdf8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--txt);
+         display:flex; min-height:100vh; align-items:center; justify-content:center; padding:16px; }
+  .card { background:var(--card); border-radius:16px; padding:32px; max-width:560px; width:100%;
+          box-shadow:0 10px 40px rgba(0,0,0,.4); }
+  h1 { margin:0 0 4px; font-size:26px; }
+  p.sub { margin:0 0 20px; color:#94a3b8; font-size:14px; }
+  .row { display:flex; gap:8px; }
+  input { flex:1; padding:12px 14px; font-size:15px; border-radius:10px; border:1px solid #334155;
+          background:#0f172a; color:var(--txt); min-width:0; }
+  button { padding:12px 20px; font-size:15px; border:none; border-radius:10px; background:var(--accent);
+           color:#0f172a; font-weight:700; cursor:pointer; white-space:nowrap; }
+  button:hover { filter:brightness(1.1); }
+  #out { margin-top:16px; font-size:15px; word-break:break-all; }
+  #out a { color:var(--accent); }
+  .hint { margin-top:18px; font-size:12px; color:#64748b; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>ðŸ”— ShortLink</h1>
+  <p class="sub">l.cm à·€à¶œà·šà¶¸ free URL shortener â€” GitHub Pages à¶¸à¶­ host à¶šà¶»à¶½à·, server à¶‘à¶šà¶šà·Š à¶±à·à¶­à·’ à¶±à¶¸à·”à¶­à·Š à·€à·à¶© à¶šà¶»à¶±à·€à·</p>
+  <div class="row">
+    <input id="url" placeholder="https://example.com/very/long/url" onkeydown="if(event.key==='Enter')shorten()">
+    <button onclick="shorten()">Shorten</button>
+  </div>
+  <div id="out"></div>
+  <p class="hint">à¶šà·™à¶§à·’ link à¶‘à¶šà·š à¶¸à·”à¶½à·Š URL à¶‘à¶šà¶¸ hash à¶‘à¶šà·š encode à¶šà¶» à¶­à·’à¶ºà·™à¶±à·€à· â€” à¶•à¶±à·‘à¶¸ à¶šà·™à¶±à·™à¶šà·Šà¶§ à¶­à¶­à·Šà¶šà·à¶½à·“à¶±à·€ redirect à·€à·™à¶±à·€à·.</p>
+</div>
+<script>
+(function redirectIfShort() {
+  if (location.hash.length > 1) {
+    try {
+      const target = decodeURIComponent(atob(location.hash.slice(1)));
+      if (/^https?:\/\//i.test(target)) location.replace(target);
+    } catch (e) { /* invalid hash â€” show the form */ }
+  }
+})();
+function shorten() {
+  const out = document.getElementById("out");
+  let url = document.getElementById("url").value.trim();
+  if (!url) { out.textContent = "URL à¶‘à¶šà¶šà·Š à¶¯à·à¶±à·Šà¶± ðŸ‘†"; return; }
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  const short = location.origin + location.pathname + "#" + btoa(encodeURIComponent(url));
+  out.innerHTML =
+    'à¶šà·™à¶§à·’ link à¶‘à¶š: <a href="' + short + '">' + short + '</a><br><br>' +
+    '<button onclick="navigator.clipboard.writeText(\'' + short + '\').then(function(){this.textContent=\'Copied!\'}">ðŸ“‹ Copy</button>';
+}
+</script>
+</body>
+</html>
