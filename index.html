@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>lcm.link — free URL shortener</title>
-<meta name="description" content="Free URL shortener — custom codes, QR codes, click counts. No signup.">
+<meta name="description" content="Free URL shortener — custom codes, QR codes, click tracking. No signup, no server.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,26 +18,28 @@
   body{margin:0;font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt);
        background:var(--bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
 
-  /* ---- Header (l.cm style) ---- */
-  header{width:100%;max-width:920px;display:flex;align-items:center;justify-content:space-between;
+  /* Header */
+  header{width:100%;max-width:960px;display:flex;align-items:center;justify-content:space-between;
          padding:18px 8px;margin-bottom:6px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
   .brand .dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;
        background:linear-gradient(135deg,var(--accent),var(--accent2));font-size:18px;box-shadow:var(--shadow)}
   .brand span{color:var(--accent)}
-  .nav{display:flex;gap:8px}
+  .nav{display:flex;gap:8px;align-items:center}
   .nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:9px}
   .nav a:hover{color:var(--accent);background:var(--soft)}
+  .nav .cta{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;padding:9px 16px;border-radius:10px}
+  .nav .cta:hover{color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 
-  /* ---- Hero ---- */
-  .hero{text-align:center;margin:20px 0 6px;max-width:720px}
-  .hero h1{font-size:34px;line-height:1.2;margin:0 0 8px;font-weight:800;letter-spacing:-.5px}
+  /* Hero */
+  .hero{text-align:center;margin:24px 0 8px;max-width:760px}
+  .hero h1{font-size:40px;line-height:1.15;margin:0 0 10px;font-weight:800;letter-spacing:-.5px}
   .hero h1 b{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p{color:var(--muted);font-size:15px;margin:0}
+  .hero p{color:var(--muted);font-size:16px;margin:0}
 
-  /* ---- Main card ---- */
+  /* Main card */
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;
-        width:100%;max-width:640px;box-shadow:var(--shadow);margin-top:20px}
+        width:100%;max-width:640px;box-shadow:var(--shadow);margin-top:22px}
   .label{display:block;font-size:13px;color:var(--muted);margin:0 0 7px;font-weight:600}
   .field{display:flex;gap:10px;margin-bottom:16px}
   input{flex:1;padding:15px 16px;font-size:15px;border-radius:12px;border:1px solid var(--line);
@@ -53,13 +55,13 @@
   .btn-ghost{background:#fff;color:var(--txt);border:1px solid var(--line)}
   .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
 
-  /* ---- Result ---- */
+  /* Result */
   .result{margin-top:8px;display:none}
   .result.show{display:block}
   .linkbox{display:flex;gap:10px;align-items:center;background:var(--soft);border:1px solid var(--line);
            border-radius:14px;padding:12px 14px;margin:6px 0 4px}
   .linkbox a{color:var(--accent);text-decoration:none;font-size:17px;font-weight:700;word-break:break-all;flex:1}
-  .linkbox .mini{display:flex;gap:8px}
+  .mini{display:flex;gap:8px}
   .iconbtn{padding:9px 12px;border-radius:10px;font-size:14px}
 
   .outrow{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:18px;
@@ -74,7 +76,7 @@
   .stat b{display:block;font-size:24px;font-weight:800}
   .stat small{color:var(--muted);font-weight:500}
 
-  /* ---- History ---- */
+  /* History */
   .history{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
   .history h3{font-size:14px;color:var(--muted);margin:0 0 10px;font-weight:700}
   .hitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;background:#fbfcfe;
@@ -84,7 +86,20 @@
   .hitem .del{cursor:pointer;color:var(--muted);font-weight:700;padding:0 4px}
   .hitem .del:hover{color:#e5484d}
 
-  footer{color:var(--muted);font-size:12px;margin:24px 0 8px;text-align:center}
+  /* Features grid */
+  .features{width:100%;max-width:960px;margin-top:46px}
+  .features h2{text-align:center;font-size:26px;margin:0 0 6px;font-weight:800}
+  .features .sub{text-align:center;color:var(--muted);font-size:15px;margin:0 0 24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .feat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+       background:var(--soft);margin-bottom:12px}
+  .feat h3{font-size:16px;margin:0 0 6px;font-weight:700}
+  .feat p{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
+
+  /* Footer */
+  footer{width:100%;max-width:960px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+         color:var(--muted);font-size:12px;margin:34px 0 8px;padding:18px 8px 0;border-top:1px solid var(--line)}
   footer a{color:var(--accent);text-decoration:none}
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--ok);color:#fff;
          padding:11px 20px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;box-shadow:var(--shadow);z-index:9}
@@ -97,12 +112,13 @@
     <nav class="nav">
       <a href="#features">Features</a>
       <a href="https://github.com/hatpeti/shortlink">Source</a>
+      <a class="cta" href="https://github.com/hatpeti/shortlink">Get Started</a>
     </nav>
   </header>
 
   <div class="hero">
     <h1>Shorten your links <b>instantly</b></h1>
-    <p>Free URL shortener · custom codes · QR codes · click counts · no signup, no server.</p>
+    <p>Free URL shortener · custom codes · QR codes · click tracking · no signup, no server.</p>
   </div>
 
   <div class="card">
@@ -148,7 +164,23 @@
     </div>
   </div>
 
-  <footer>Hosted on GitHub Pages · Free · <a href="https://github.com/hatpeti/shortlink">github.com/hatpeti/shortlink</a></footer>
+  <section class="features" id="features">
+    <h2>Everything a modern shortener needs</h2>
+    <p class="sub">Simple, fast and free — built for creators and marketers.</p>
+    <div class="grid">
+      <div class="feat"><div class="ic">🔗</div><h3>Custom codes</h3><p>Pick a readable code like <b>lcm.link/myvideo</b> instead of random strings.</p></div>
+      <div class="feat"><div class="ic">📱</div><h3>QR codes</h3><p>Every link comes with a downloadable QR code — perfect for print and social.</p></div>
+      <div class="feat"><div class="ic">📊</div><h3>Click tracking</h3><p>Clicks are logged to your Telegram channel with target, country and IP.</p></div>
+      <div class="feat"><div class="ic">🌐</div><h3>Custom domains</h3><p>Bring your own domain later for <b>brand.</b>link short URLs.</p></div>
+      <div class="feat"><div class="ic">⚡</div><h3>No signup</h3><p>Works instantly — no account, no server, no credit card needed.</p></div>
+      <div class="feat"><div class="ic">🤖</div><h3>Telegram bot</h3><p>Shorten links and log activity straight to your channel via @iixxzbot.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <div>🔗 lcm.link — free URL shortener</div>
+    <div>Hosted on GitHub Pages · <a href="https://github.com/hatpeti/shortlink">github.com/hatpeti/shortlink</a></div>
+  </footer>
   <div class="toast" id="toast">Copied! ✅</div>
 
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -161,7 +193,6 @@
   function b64url(s){ return btoa(encodeURIComponent(s)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
   function unb64url(s){ try{ return decodeURIComponent(atob(s.replace(/-/g,'+').replace(/_/g,'/'))); }catch(e){ return null; } }
 
-  // Live preview of the custom code in the label
   (function initPreview(){
     const codeEl = document.getElementById("code");
     const pv = document.getElementById("preview");
@@ -169,7 +200,6 @@
     codeEl.addEventListener("input", upd); upd();
   })();
 
-  // If opened as a short link (#[code.]<payload>), log the click and redirect immediately.
   (function redirectIfShort(){
     if(location.hash.length>1){
       let h = location.hash.slice(1);
@@ -255,7 +285,6 @@
     });
   }
 
-  // Count a click when a short link is opened (increment stored count for that code)
   (function countClick(){
     if(location.hash.length>1){
       const code = location.hash.slice(1).split(".")[0];
