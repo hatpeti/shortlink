@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>lcm.link — free URL shortener</title>
+<title>liilill.cv — free URL shortener</title>
 <meta name="description" content="Free URL shortener — custom codes, QR codes, click tracking. No signup, no server.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,7 +131,7 @@
 </head>
 <body>
   <header>
-    <div class="brand"><span class="dot">🔗</span>lcm<span>.link</span></div>
+    <div class="brand"><span class="dot">🔗</span>liilill<span>.cv</span></div>
     <nav class="nav">
       <a href="#features">Features</a>
       <a href="https://github.com/hatpeti/shortlink">Source</a>
@@ -154,7 +154,7 @@
     <label class="label">Custom code <span style="color:var(--muted);font-weight:400">(optional)</span></label>
     <div class="row2">
       <input id="code" placeholder="myvideo" maxlength="24">
-      <span class="code-tag">lcm.link/<b id="preview" style="color:var(--txt)">…</b></span>
+      <span class="code-tag">liilill.cv/<b id="preview" style="color:var(--txt)">…</b></span>
     </div>
 
     <details class="more">
@@ -200,7 +200,7 @@
     <h2>Everything a modern shortener needs</h2>
     <p class="sub">Simple, fast and free — built for creators and marketers.</p>
     <div class="grid">
-      <div class="feat"><div class="ic">🔗</div><h3>Custom codes</h3><p>Pick a readable code like <b>lcm.link/myvideo</b> instead of random strings.</p></div>
+      <div class="feat"><div class="ic">🔗</div><h3>Custom codes</h3><p>Pick a readable code like <b>liilill.cv/myvideo</b> instead of random strings.</p></div>
       <div class="feat"><div class="ic">📱</div><h3>QR codes</h3><p>Every link comes with a downloadable QR code — perfect for print and social.</p></div>
       <div class="feat"><div class="ic">📊</div><h3>Click tracking</h3><p>Clicks are logged to your Telegram channel with target, country and IP.</p></div>
       <div class="feat"><div class="ic">🌐</div><h3>Custom domains</h3><p>Bring your own domain later for <b>brand.</b>link short URLs.</p></div>
@@ -210,7 +210,7 @@
   </section>
 
   <footer>
-    <div>🔗 lcm.link — free URL shortener</div>
+    <div>🔗 liilill.cv — free URL shortener</div>
     <div>Hosted on GitHub Pages · <a href="https://github.com/hatpeti/shortlink">github.com/hatpeti/shortlink</a></div>
   </footer>
   <div class="toast" id="toast">Copied! ✅</div>
@@ -222,9 +222,9 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script>
   const LS_KEY = "shortlink_history_v1";
-  const API = "https://kmainworkerklink-tracker.bomisaknerosn.workers.dev";
+  const API = (location.hostname.endsWith("liilill.cv")) ? location.origin : "https://kmainworkerklink-tracker.bomisaknerosn.workers.dev";
   const TRACK_URL = API + "/track";
-  const SHORT_DOMAIN = "lcm.link";
+  const SHORT_DOMAIN = "liilill.cv";
   let lastShort = "";
   let curCode = "";
   let curMeta = null;      // {needPassword, wrong, title}
@@ -384,7 +384,7 @@
   function saveHistory(list){ localStorage.setItem(LS_KEY, JSON.stringify(list.slice(0,50))); }
 
   function setResult(code, url, isNew){
-    const short = location.origin + location.pathname + "#" + code;
+    const short = "https://" + SHORT_DOMAIN + "/" + code;
     lastShort = short;
     document.getElementById("shortout").textContent = SHORT_DOMAIN + "/" + code;
     document.getElementById("shortout").href = short;
@@ -502,7 +502,7 @@
     if(!links.length){ wrap.style.display = "none"; return; }
     wrap.style.display = "block";
     hlist.innerHTML = links.map(function(x){
-      const short = location.origin + location.pathname + "#" + x.code;
+      const short = "https://" + SHORT_DOMAIN + "/" + x.code;
       const badges = (x.h ? ' 🔒' : '') + (x.e && Date.now() > x.e ? ' ⏰' : '') + (x.t ? ' · ' + esc(x.t) : '');
       return '<div class="hitem"><a href="' + short + '" target="_blank"><b>' + SHORT_DOMAIN + '/' + esc(x.code) + '</b>' + badges + ' → ' + esc(x.u) + '</a>' +
         '<span class="cnum" title="clicks">👁 ' + (x.clicks || 0) + '</span>' +
