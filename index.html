@@ -163,6 +163,10 @@
         <input id="title" placeholder="Title (optional)" maxlength="60">
         <input id="pw" type="password" placeholder="Password (optional)" autocomplete="new-password">
         <input id="expiry" type="datetime-local" class="full" title="Expiry date & time (optional)">
+        <label class="full" style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--txt);cursor:pointer;padding:4px 2px">
+          <input id="prompt" type="checkbox" style="width:auto;margin:0;accent-color:#2f6bff">
+          Show redirect prompt page (3s countdown + Continue button)
+        </label>
       </div>
     </details>
 
@@ -334,6 +338,21 @@
       let res = await resolve(curPh);
       if(res.ok){
         curPh = curPh; // keep
+        if(res.prompt){
+          showOverlay('<h3>⏳ Redirecting…</h3>' + (res.title ? '<p><b>'+esc(res.title)+'</b></p>' : '') +
+            '<p style="word-break:break-all">'+esc(res.url)+'</p>' +
+            '<button class="btn-primary" id="ovGo">Continue →</button>' +
+            '<p style="margin-top:8px;color:var(--muted);font-size:12px">Redirecting automatically…</p>');
+          if(TRACK_URL){
+            try{ fetch(TRACK_URL, { method:'POST', headers:{'Content-Type':'application/json'},
+              body: JSON.stringify({ code: code, url: res.url }), keepalive: true }); }catch(e){}
+          }
+          let done = false;
+          function go(){ if(done) return; done = true; hideOverlay(); location.replace(res.url); }
+          document.getElementById('ovGo').onclick = go;
+          setTimeout(go, 3000);
+          return;
+        }
         if(TRACK_URL){
           try{ fetch(TRACK_URL, { method:'POST', headers:{'Content-Type':'application/json'},
             body: JSON.stringify({ code: code, url: res.url }), keepalive: true }); }catch(e){}
@@ -408,6 +427,7 @@
     const title = document.getElementById("title").value.trim();
     const pw = document.getElementById("pw").value;
     const ex = document.getElementById("expiry").value;
+    const prompt = document.getElementById("prompt").checked;
 
     const btn = null;
     let body = { url: url };
@@ -415,6 +435,7 @@
     if(title) body.title = title;
     if(pw) body.password = pw;
     if(ex){ const ms = new Date(ex).getTime(); if(!isNaN(ms)) body.expiry = ms; }
+    if(prompt) body.prompt = true;
 
     try{
       const r = await fetch(API + "/short", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
@@ -444,12 +465,13 @@
     try{
       const r = await fetch(API + "/api/links/" + encodeURIComponent(code));
       const j = await r.json();
-      if(j.ok){ rec = { code: code, url: j.u || rec.url, title: j.t || "" }; }
+      if(j.ok){ rec = { code: code, url: j.u || rec.url, title: j.t || "", prompt: !!j.prompt }; }
     }catch(e){}
     showOverlay('<h3>✏️ Edit link</h3><p><b>'+SHORT_DOMAIN+'/'+esc(code)+'</b></p>' +
       '<input id="edUrl" placeholder="New target URL" value="'+esc(rec.url||'')+'">' +
       '<input id="edTitle" placeholder="Title (optional)" value="'+esc(rec.title||'')+'">' +
       '<input id="edPw" type="password" placeholder="New password (leave blank = keep)" autocomplete="new-password">' +
+      '<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt);cursor:pointer;margin:8px 0"><input id="edPrompt" type="checkbox" style="width:auto;margin:0;accent-color:#2f6bff"'+(rec.prompt?' checked':'')+'> Show redirect prompt page</label>' +
       '<div class="err" id="edErr"></div>' +
       '<button class="btn-primary" id="edSave">Save changes</button>' +
       '<p style="margin-top:10px"><a href="#" id="edCancel" style="color:var(--muted);font-size:13px">Cancel</a></p>');
@@ -462,6 +484,8 @@
       if(t !== (rec.title||'')) opts.title = t;
       const pw = document.getElementById('edPw').value;
       if(pw) opts.password = pw;
+      const pr = document.getElementById('edPrompt').checked;
+      if(pr !== !!rec.prompt) opts.prompt = pr;
       const j = await editLink(code, opts);
       if(j.ok){
         if(opts.url){ rec.url = j.url; const l = loadHistory(); const i = l.findIndex(x=>x.code===code); if(i>=0){ l[i].url = j.url; saveHistory(l); } }
@@ -503,7 +527,7 @@
     wrap.style.display = "block";
     hlist.innerHTML = links.map(function(x){
       const short = "https://" + SHORT_DOMAIN + "/" + x.code;
-      const badges = (x.h ? ' 🔒' : '') + (x.e && Date.now() > x.e ? ' ⏰' : '') + (x.t ? ' · ' + esc(x.t) : '');
+      const badges = (x.h ? ' 🔒' : '') + (x.prompt ? ' ⏳' : '') + (x.e && Date.now() > x.e ? ' ⏰' : '') + (x.t ? ' · ' + esc(x.t) : '');
       return '<div class="hitem"><a href="' + short + '" target="_blank"><b>' + SHORT_DOMAIN + '/' + esc(x.code) + '</b>' + badges + ' → ' + esc(x.u) + '</a>' +
         '<span class="cnum" title="clicks">👁 ' + (x.clicks || 0) + '</span>' +
         '<span class="hbtn" onclick="openEdit(\'' + esc(x.code) + '\')" title="Edit">✏️</span>' +
