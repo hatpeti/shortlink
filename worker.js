@@ -16,7 +16,8 @@
 //
 // Short link format (code in URL):  https://hatpeti.github.io/shortlink/#<code>
 
-const SITE = "https://hatpeti.github.io/shortlink/";
+const SITE = "https://liilill.cv/";
+const SITE_HTML_URL = "https://hatpeti.github.io/shortlink/index.html";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 
@@ -241,8 +242,8 @@ async function createLink(request, env) {
   return json({
     ok: true,
     code,
-    short: SITE + "#" + code,
-    direct: siteOrigin(request) + "/r/" + code,
+    short: SITE + code,
+    direct: SITE + code,
     url: lk.u,
   });
 }
@@ -297,6 +298,17 @@ async function resolveLink(request, env) {
   return json({ ok: true, url: lk.u, clicks: lk.clicks });
 }
 
+
+async function serveSite() {
+  try {
+    const r = await fetch(SITE_HTML_URL, { cf: { cacheTtl: 60, cacheEverything: true } });
+    if (r.ok) {
+      return new Response(await r.text(), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60" } });
+    }
+  } catch (e) {}
+  return html("<!DOCTYPE html><html><head><meta charset='utf-8'><title>liilill.cv</title></head><body><h2>liilill.cv</h2><p>Site temporarily unavailable.</p></body></html>");
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -310,7 +322,8 @@ export default {
       return trackClick(request, env);
     }
 
-    if (path === "/" || path === "") {
+    if (path === "/" || path === "/index.html") {
+      if (method === "GET" && url.hostname.endsWith("liilill.cv")) return serveSite();
       return json({
         ok: true,
         service: "lcm.link shortener API",
@@ -369,6 +382,20 @@ export default {
       if (lk.p) return Response.redirect(SITE + "#" + code, 302);
       await bumpClicks(env, code, lk);
       return new Response(null, { status: 302, headers: { Location: lk.u, "Cache-Control": "no-store" } });
+    }
+
+    // Clean short link: /<code> → redirect (l.cm style)
+    if (method === "GET" && !path.startsWith("/api/") && !path.startsWith("/r/") && path.length > 1) {
+      const seg = path.slice(1);
+      if (CODE_RE.test(seg) && env.KV) {
+        const lk = await getLink(env, seg);
+        if (!lk) return errPage("Link not found", "This short link does not exist.");
+        if (lk.e && Date.now() > lk.e) return errPage("Link expired", "This short link is no longer active.");
+        if (lk.p) return Response.redirect(SITE + "#" + seg, 302);
+        await bumpClicks(env, seg, lk);
+        return new Response(null, { status: 302, headers: { Location: lk.u, "Cache-Control": "no-store" } });
+      }
+      if (CODE_RE.test(seg)) return errPage("Link not found", "This short link does not exist.");
     }
 
     return json({ ok: false, error: "not_found" }, 404);
