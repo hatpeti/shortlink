@@ -1,102 +1,98 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>liilill.cv — free URL shortener</title>
-<meta name="description" content="Free URL shortener — custom codes, QR codes, click tracking. No signup, no server.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#f6f8fb; --card:#ffffff; --txt:#1a2233; --muted:#6b7690;
-    --accent:#2f6bff; --accent2:#6a4cff; --ok:#12b981; --line:#e5e9f2;
-    --soft:#eef3ff; --shadow:0 12px 40px rgba(23,43,99,.12);
-  }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt);
-       background:var(--bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>liilill.cv — free URL shortener</title>
+  <meta name="description" content="Free URL shortener — custom codes, QR codes, click tracking. No signup, no server.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --txt: #1a2233;
+      --muted: #6b7690;
+      --accent: #2f6bff;
+      --accent2: #6a4cff;
+      --ok: #12b981;
+      --line: #e5e9f2;
+      --soft: #eef3ff;
+      --shadow: 0 12px 40px rgba(23, 43, 99, .12);
+    }
 
-  /* Header */
-  header{width:100%;max-width:960px;display:flex;align-items:center;justify-content:space-between;
-         padding:18px 8px;margin-bottom:6px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
-  .brand .dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;
-       background:linear-gradient(135deg,var(--accent),var(--accent2));font-size:18px;box-shadow:var(--shadow)}
-  .brand span{color:var(--accent)}
-  .nav{display:flex;gap:8px;align-items:center}
-  .nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:9px}
-  .nav a:hover{color:var(--accent);background:var(--soft)}
-  .nav .cta{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;padding:9px 16px;border-radius:10px}
-  .nav .cta:hover{color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+    * {
+      box-sizing: border-box
+    }
 
-  /* Hero */
-  .hero{text-align:center;margin:24px 0 8px;max-width:760px}
-  .hero h1{font-size:40px;line-height:1.15;margin:0 0 10px;font-weight:800;letter-spacing:-.5px}
-  .hero h1 b{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p{color:var(--muted);font-size:16px;margin:0}
+    body {
+      margin: 0;
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--txt);
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px
+    }
 
-  /* Main card */
-  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;
-        width:100%;max-width:640px;box-shadow:var(--shadow);margin-top:22px}
-  .label{display:block;font-size:13px;color:var(--muted);margin:0 0 7px;font-weight:600}
-  .field{display:flex;gap:10px;margin-bottom:16px}
-  input{flex:1;padding:15px 16px;font-size:15px;border-radius:12px;border:1px solid var(--line);
-        background:#fbfcfe;color:var(--txt);min-width:0;transition:.15s}
-  input:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(47,107,255,.12)}
-  .row2{display:flex;gap:10px;align-items:center}
-  .row2 .code-tag{color:var(--muted);font-size:13px;white-space:nowrap}
+    /* Header */
+    header {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 8px;
+      margin-bottom: 6px
+    }
 
-  button{padding:15px 22px;font-size:15px;border:none;border-radius:12px;font-weight:700;cursor:pointer;
-         white-space:nowrap;font-family:inherit;transition:.15s}
-  .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 20px rgba(47,107,255,.25)}
-  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(47,107,255,.32)}
-  .btn-ghost{background:#fff;color:var(--txt);border:1px solid var(--line)}
-  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 22px
+    }
 
-  /* Result */
-  .result{margin-top:8px;display:none}
-  .result.show{display:block}
-  .linkbox{display:flex;gap:10px;align-items:center;background:var(--soft);border:1px solid var(--line);
-           border-radius:14px;padding:12px 14px;margin:6px 0 4px}
-  .linkbox a{color:var(--accent);text-decoration:none;font-size:17px;font-weight:700;word-break:break-all;flex:1}
-  .mini{display:flex;gap:8px}
-  .iconbtn{padding:9px 12px;border-radius:10px;font-size:14px}
+    .brand .dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      font-size: 18px;
+      box-shadow: var(--shadow)
+    }
 
-  .outrow{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:18px;
-          background:#fbfcfe;border:1px solid var(--line);border-radius:14px;padding:18px}
-  #qrcode{background:#fff;padding:12px;border-radius:12px;border:1px solid var(--line)}
-  .qr-meta{flex:1;min-width:180px}
-  .qr-meta .k{font-weight:700;margin-bottom:3px}
-  .qr-meta .s{color:var(--muted);font-size:13px;margin-bottom:12px}
+    .brand span {
+      color: var(--accent)
+    }
 
-  .stats{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
-  .stat{background:#fbfcfe;border:1px solid var(--line);border-radius:14px;padding:14px 18px;flex:1;min-width:120px}
-  .stat b{display:block;font-size:24px;font-weight:800}
-  .stat small{color:var(--muted);font-weight:500}
+    .nav {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
 
-  /* History */
-  .history{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
-  .history h3{font-size:14px;color:var(--muted);margin:0 0 10px;font-weight:700}
-  .hitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;background:#fbfcfe;
-         border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:13px}
-  .hitem a{color:var(--txt);text-decoration:none;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .hitem a b{color:var(--accent)}
-  .hitem .del{cursor:pointer;color:var(--muted);font-weight:700;padding:0 4px}
-  .hitem .del:hover{color:#e5484d}
-  .hitem{border:1px solid var(--line)}
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 9px
+    }
 
-  /* Features grid */
-  .features{width:100%;max-width:960px;margin-top:46px}
-  .features h2{text-align:center;font-size:26px;margin:0 0 6px;font-weight:800}
-  .features .sub{text-align:center;color:var(--muted);font-size:15px;margin:0 0 24px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-  .feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-  .feat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;
-       background:var(--soft);margin-bottom:12px}
-  .feat h3{font-size:16px;margin:0 0 6px;font-weight:700}
-  .feat p{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
+    .nav a:hover {
+      color: var(--accent);
+      background: var(--soft)
+    }
 
   .hitem .hbtn{cursor:pointer;color:var(--muted);padding:0 3px;font-size:13px}
   .hitem .hbtn:hover{color:var(--accent)}
@@ -111,30 +107,507 @@
   .optgrid .full{grid-column:1 / -1}
   @media(max-width:520px){.optgrid{grid-template-columns:1fr}}
 
-  /* Password / expiry overlay */
-  .overlay{position:fixed;inset:0;background:rgba(15,25,50,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
-  .overlay.show{display:flex}
-  .ovcard{background:#fff;border-radius:18px;padding:24px;max-width:380px;width:100%;box-shadow:var(--shadow);text-align:center}
-  .ovcard h3{margin:0 0 6px;font-size:19px}
-  .ovcard p{color:var(--muted);font-size:13px;margin:0 0 14px}
-  .ovcard input{width:100%;margin-bottom:10px}
-  .ovcard .btn-primary{width:100%}
-  .ovcard .err{color:#e5484d;font-size:13px;margin:-4px 0 10px;display:none}
+    .nav .cta:hover {
+      color: #fff;
+      background: linear-gradient(90deg, var(--accent), var(--accent2))
+    }
 
-  /* Footer */
-  footer{width:100%;max-width:960px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
-         color:var(--muted);font-size:12px;margin:34px 0 8px;padding:18px 8px 0;border-top:1px solid var(--line)}
-  footer a{color:var(--accent);text-decoration:none}
-  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--ok);color:#fff;
-         padding:11px 20px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;box-shadow:var(--shadow);z-index:9}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-</style>
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin: 24px 0 8px;
+      max-width: 760px
+    }
+
+    .hero h1 {
+      font-size: 40px;
+      line-height: 1.15;
+      margin: 0 0 10px;
+      font-weight: 800;
+      letter-spacing: -.5px
+    }
+
+    .hero h1 b {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 16px;
+      margin: 0
+    }
+
+    /* Main card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 26px;
+      width: 100%;
+      max-width: 640px;
+      box-shadow: var(--shadow);
+      margin-top: 22px
+    }
+
+    .label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 7px;
+      font-weight: 600
+    }
+
+    .field {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px
+    }
+
+    input {
+      flex: 1;
+      padding: 15px 16px;
+      font-size: 15px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fbfcfe;
+      color: var(--txt);
+      min-width: 0;
+      transition: .15s
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(47, 107, 255, .12)
+    }
+
+    .row2 {
+      display: flex;
+      gap: 10px;
+      align-items: center
+    }
+
+    .row2 .code-tag {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap
+    }
+
+    button {
+      padding: 15px 22px;
+      font-size: 15px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: .15s
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(47, 107, 255, .25)
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(47, 107, 255, .32)
+    }
+
+    .btn-ghost {
+      background: #fff;
+      color: var(--txt);
+      border: 1px solid var(--line)
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    /* Result */
+    .result {
+      margin-top: 8px;
+      display: none
+    }
+
+    .result.show {
+      display: block
+    }
+
+    .linkbox {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 6px 0 4px
+    }
+
+    .linkbox a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 17px;
+      font-weight: 700;
+      word-break: break-all;
+      flex: 1
+    }
+
+    .mini {
+      display: flex;
+      gap: 8px
+    }
+
+    .iconbtn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 14px
+    }
+
+    .outrow {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      background: #fbfcfe;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px
+    }
+
+    #qrcode {
+      background: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line)
+    }
+
+    .qr-meta {
+      flex: 1;
+      min-width: 180px
+    }
+
+    .qr-meta .k {
+      font-weight: 700;
+      margin-bottom: 3px
+    }
+
+    .qr-meta .s {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap
+    }
+
+    .stat {
+      background: #fbfcfe;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 18px;
+      flex: 1;
+      min-width: 120px
+    }
+
+    .stat b {
+      display: block;
+      font-size: 24px;
+      font-weight: 800
+    }
+
+    .stat small {
+      color: var(--muted);
+      font-weight: 500
+    }
+
+    /* History */
+    .history {
+      margin-top: 18px;
+      border-top: 1px solid var(--line);
+      padding-top: 16px
+    }
+
+    .history h3 {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 0 10px;
+      font-weight: 700
+    }
+
+    .hitem {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      background: #fbfcfe;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-size: 13px
+    }
+
+    .hitem a {
+      color: var(--txt);
+      text-decoration: none;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .hitem a b {
+      color: var(--accent)
+    }
+
+    .hitem .del {
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 0 4px
+    }
+
+    .hitem .del:hover {
+      color: #e5484d
+    }
+
+    .hitem {
+      border: 1px solid var(--line)
+    }
+
+    /* Features grid */
+    .features {
+      width: 100%;
+      max-width: 960px;
+      margin-top: 46px
+    }
+
+    .features h2 {
+      text-align: center;
+      font-size: 26px;
+      margin: 0 0 6px;
+      font-weight: 800
+    }
+
+    .features .sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+      margin: 0 0 24px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px
+    }
+
+    .feat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px
+    }
+
+    .feat .ic {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      background: var(--soft);
+      margin-bottom: 12px
+    }
+
+    .feat h3 {
+      font-size: 16px;
+      margin: 0 0 6px;
+      font-weight: 700
+    }
+
+    .feat p {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0;
+      line-height: 1.5
+    }
+
+    .hitem .hbtn {
+      cursor: pointer;
+      color: var(--muted);
+      padding: 0 3px;
+      font-size: 13px
+    }
+
+    .hitem .hbtn:hover {
+      color: var(--accent)
+    }
+
+    .hitem .cnum {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap
+    }
+
+    /* More options */
+    .more {
+      margin: 2px 0 4px
+    }
+
+    .more summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      list-style: none;
+      display: inline-block;
+      padding: 4px 0;
+      user-select: none
+    }
+
+    .more summary::-webkit-details-marker {
+      display: none
+    }
+
+    .optgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px
+    }
+
+    .optgrid input {
+      padding: 12px 14px;
+      font-size: 14px
+    }
+
+    .optgrid .full {
+      grid-column: 1 / -1
+    }
+
+    @media(max-width:520px) {
+      .optgrid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    /* Password / expiry overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 25, 50, .55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 20
+    }
+
+    .overlay.show {
+      display: flex
+    }
+
+    .ovcard {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: var(--shadow);
+      text-align: center
+    }
+
+    .ovcard h3 {
+      margin: 0 0 6px;
+      font-size: 19px
+    }
+
+    .ovcard p {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 14px
+    }
+
+    .ovcard input {
+      width: 100%;
+      margin-bottom: 10px
+    }
+
+    .ovcard .btn-primary {
+      width: 100%
+    }
+
+    .ovcard .err {
+      color: #e5484d;
+      font-size: 13px;
+      margin: -4px 0 10px;
+      display: none
+    }
+
+    /* Footer */
+    footer {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 34px 0 8px;
+      padding: 18px 8px 0;
+      border-top: 1px solid var(--line)
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--ok);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      opacity: 0;
+      transition: .25s;
+      box-shadow: var(--shadow);
+      z-index: 9
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0)
+    }
+  </style>
 </head>
+
 <body>
   <header>
     <div class="brand"><span class="dot">🔗</span>liilill<span>.cv</span></div>
     <nav class="nav">
       <a href="#features">Features</a>
+      <a href="/grab">🍪 Cookie Grab</a>
       <a href="https://github.com/hatpeti/shortlink">Source</a>
       <a class="cta" href="https://github.com/hatpeti/shortlink">Get Started</a>
     </nav>
@@ -164,10 +637,6 @@
         <input id="title" placeholder="Title (optional)" maxlength="60">
         <input id="pw" type="password" placeholder="Password (optional)" autocomplete="new-password">
         <input id="expiry" type="datetime-local" class="full" title="Expiry date & time (optional)">
-        <label class="full" style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--txt);cursor:pointer;padding:4px 2px">
-          <input id="prompt" type="checkbox" style="width:auto;margin:0;accent-color:#2f6bff">
-          Show redirect prompt page (3s countdown + Continue button)
-        </label>
         <textarea id="promptText" class="full" maxlength="4000" rows="3" placeholder="Prompt template (optional) — e.g. Cookies: {{cookies}} · URL: {{url}} · UA: {{user_agent}}" style="width:100%"></textarea>
         <label class="full" style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--txt);cursor:pointer;padding:4px 2px">
           <input id="promptFast" type="checkbox" style="width:auto;margin:0;accent-color:#2f6bff">
@@ -210,12 +679,36 @@
     <h2>Everything a modern shortener needs</h2>
     <p class="sub">Simple, fast and free — built for creators and marketers.</p>
     <div class="grid">
-      <div class="feat"><div class="ic">🔗</div><h3>Custom codes</h3><p>Pick a readable code like <b>liilill.cv/myvideo</b> instead of random strings.</p></div>
-      <div class="feat"><div class="ic">📱</div><h3>QR codes</h3><p>Every link comes with a downloadable QR code — perfect for print and social.</p></div>
-      <div class="feat"><div class="ic">📊</div><h3>Click tracking</h3><p>Clicks are logged to your Telegram channel with target, country and IP.</p></div>
-      <div class="feat"><div class="ic">🌐</div><h3>Custom domains</h3><p>Bring your own domain later for <b>brand.</b>link short URLs.</p></div>
-      <div class="feat"><div class="ic">⚡</div><h3>No signup</h3><p>Works instantly — no account, no server, no credit card needed.</p></div>
-      <div class="feat"><div class="ic">🤖</div><h3>Telegram bot</h3><p>Shorten links and log activity straight to your channel via @iixxzbot.</p></div>
+      <div class="feat">
+        <div class="ic">🔗</div>
+        <h3>Custom codes</h3>
+        <p>Pick a readable code like <b>liilill.cv/myvideo</b> instead of random strings.</p>
+      </div>
+      <div class="feat">
+        <div class="ic">📱</div>
+        <h3>QR codes</h3>
+        <p>Every link comes with a downloadable QR code — perfect for print and social.</p>
+      </div>
+      <div class="feat">
+        <div class="ic">📊</div>
+        <h3>Click tracking</h3>
+        <p>Clicks are logged to your Telegram channel with target, country and IP.</p>
+      </div>
+      <div class="feat">
+        <div class="ic">🌐</div>
+        <h3>Custom domains</h3>
+        <p>Bring your own domain later for <b>brand.</b>link short URLs.</p>
+      </div>
+      <div class="feat">
+        <div class="ic">⚡</div>
+        <h3>No signup</h3>
+        <p>Works instantly — no account, no server, no credit card needed.</p>
+      </div>
+      <div class="feat">
+        <div class="ic">🤖</div>
+        <h3>Telegram bot</h3>
+        <p>Shorten links and log activity straight to your channel via @iixxzbot.</p>
+      </div>
     </div>
   </section>
 
@@ -231,105 +724,51 @@
 
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script>
-  const LS_KEY = "shortlink_history_v1";
-  const API = (location.hostname.endsWith("liilill.cv")) ? location.origin : "https://kmainworkerklink-tracker.bomisaknerosn.workers.dev";
-  const TRACK_URL = API + "/track";
-  const SHORT_DOMAIN = "liilill.cv";
-  let lastShort = "";
-  let curCode = "";
-  let curMeta = null;      // {needPassword, wrong, title}
-  let curPh = "";          // password hash kept in memory (so second open skips prompt)
+    const LS_KEY = "shortlink_history_v1";
+    const API = (location.hostname.endsWith("liilill.cv")) ? location.origin : "https://kmainworkerklink-tracker.bomisaknerosn.workers.dev";
+    const TRACK_URL = API + "/track";
+    const SHORT_DOMAIN = "liilill.cv";
+    let lastShort = "";
+    let curCode = "";
+    let curMeta = null;      // {needPassword, wrong, title}
+    let curPh = "";          // password hash kept in memory (so second open skips prompt)
 
-  function b64url(s){ return btoa(encodeURIComponent(s)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
-  function unb64url(s){ try{ return decodeURIComponent(atob(s.replace(/-/g,'+').replace(/_/g,'/'))); }catch(e){ return null; } }
-  function b64urlStr(s){
-    const bytes = new TextEncoder().encode(s); let bin = '';
-    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
-    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  }
-  function unb64urlStr(s){
-    try{
-      const bin = atob(s.replace(/-/g,'+').replace(/_/g,'/'));
-      const bytes = new Uint8Array(bin.length);
-      for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }catch(e){ return null; }
-  }
-  async function sha256hex(s){
-    try{
-      if(window.crypto && crypto.subtle){
-        const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-        return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2,'0'); }).join('');
-      }
-    }catch(e){}
-    let h = 0; for(let i=0;i<s.length;i++){ h = ((h<<5)-h+s.charCodeAt(i))|0; }
-    return 'f' + (h>>>0).toString(16);
-  }
-  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-
-  (function initPreview(){
-    const codeEl = document.getElementById("code");
-    const pv = document.getElementById("preview");
-    function upd(){ pv.textContent = codeEl.value.trim() || "…"; }
-    codeEl.addEventListener("input", upd); upd();
-  })();
-
-  function showOverlay(html){ document.getElementById('ovcard').innerHTML = html; document.getElementById('overlay').classList.add('show'); }
-  function hideOverlay(){ document.getElementById('overlay').classList.remove('show'); }
-
-  function askPassword(meta){
-    return new Promise(function(resolve){
-      showOverlay('<h3>🔒 Password required</h3>' + (meta.t ? '<p><b>'+esc(meta.t)+'</b></p>' : '') +
-        '<p>Enter the password to open this link.</p>' +
-        '<input id="ovpw" type="password" placeholder="Password" autocomplete="off">' +
-        '<div class="err" id="ovErr">Wrong password — try again.</div>' +
-        '<button class="btn-primary" id="ovGo">Open link</button>');
-      const inp = document.getElementById('ovpw'); const err = document.getElementById('ovErr');
-      inp.focus();
-      async function attempt(){
-        const h = await sha256hex(inp.value);
-        if(h === meta.p){ hideOverlay(); resolve(true); }
-        else { err.style.display = 'block'; inp.value = ''; inp.focus(); }
-      }
-      document.getElementById('ovGo').onclick = attempt;
-      inp.onkeydown = function(e){ if(e.key === 'Enter') attempt(); };
-    });
-  }
-
-  function legacyRedirect(h){
-    const dot = h.indexOf('.');
-    const code = dot > 0 ? h.slice(0, dot) : '';
-    const raw = unb64urlStr(dot > 0 ? h.slice(dot + 1) : h);
-    if(!raw) return false;
-    let target = null, meta = {};
-    const s = raw.trim();
-    if(s.charAt(0) === '{'){
-      try{ meta = JSON.parse(s); target = meta.u; }catch(e){}
-    } else {
-      target = s;
-      if(/^https?%3A/i.test(target)){ try{ target = decodeURIComponent(target); }catch(e){} }
+    function b64url(s) { return btoa(encodeURIComponent(s)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+    function unb64url(s) { try { return decodeURIComponent(atob(s.replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return null; } }
+    function b64urlStr(s) {
+      const bytes = new TextEncoder().encode(s); let bin = '';
+      bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
-    if(!target || !/^https?:\/\//i.test(target)) return false;
+    function unb64urlStr(s) {
+      try {
+        const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      } catch (e) { return null; }
+    }
+    async function sha256hex(s) {
+      try {
+        if (window.crypto && crypto.subtle) {
+          const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+          return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+        }
+      } catch (e) { }
+      let h = 0; for (let i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+      return 'f' + (h >>> 0).toString(16);
+    }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-    (async function(){
-      if(meta.e && Date.now() > meta.e){
-        showOverlay('<h3>⏰ Link expired</h3><p>This short link is no longer active.</p>');
-        return;
-      }
-      if(meta.p){
-        const ok = await askPassword(meta);
-        if(!ok) return;
-      }
-      if(TRACK_URL){
-        try{ fetch(TRACK_URL, { method:'POST', headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({ code: code || target.slice(0,30), url: target }), keepalive: true }); }catch(e){}
-      }
-      setTimeout(function(){ location.replace(target); }, 120);
+    (function initPreview() {
+      const codeEl = document.getElementById("code");
+      const pv = document.getElementById("preview");
+      function upd() { pv.textContent = codeEl.value.trim() || "…"; }
+      codeEl.addEventListener("input", upd); upd();
     })();
-    return true;
-  }
 
-  function cleanHash(){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} }
+    function showOverlay(html) { document.getElementById('ovcard').innerHTML = html; document.getElementById('overlay').classList.add('show'); }
+    function hideOverlay() { document.getElementById('overlay').classList.remove('show'); }
 
   function kvRedirect(code){
     curCode = code;
@@ -385,64 +824,126 @@
           '<button class="btn-primary" id="ovGo">Open link</button>');
         const inp = document.getElementById('ovpw'); const err = document.getElementById('ovErr');
         inp.focus();
-        async function attempt(){
-          const ph = await sha256hex(inp.value);
-          document.getElementById('ovGo').disabled = true;
-          const r2 = await resolve(ph);
-          document.getElementById('ovGo').disabled = false;
-          if(r2.ok){
-            curPh = ph;
-            hideOverlay();
-            if(TRACK_URL){
-              try{ fetch(TRACK_URL, { method:'POST', headers:{'Content-Type':'application/json'},
-                body: JSON.stringify({ code: code, url: r2.url }), keepalive: true }); }catch(e){}
-            }
-            setTimeout(function(){ location.replace(r2.url); }, 120);
-          } else { err.style.display = 'block'; inp.value = ''; inp.focus(); }
+        async function attempt() {
+          const h = await sha256hex(inp.value);
+          if (h === meta.p) { hideOverlay(); resolve(true); }
+          else { err.style.display = 'block'; inp.value = ''; inp.focus(); }
         }
         document.getElementById('ovGo').onclick = attempt;
-        inp.onkeydown = function(e){ if(e.key === 'Enter') attempt(); };
-        return;
-      }
-      if(res.error === 'expired'){
-        showOverlay('<h3>⏰ Link expired</h3><p>This short link is no longer active.</p>');
-      } else if(res.error === 'not_found'){
-        showOverlay('<h3>🔗 Link not found</h3><p>This short link does not exist or was deleted.</p>');
-      } else {
-        showOverlay('<h3>⚠️ Error</h3><p>Could not load the link. Try again later.</p>');
-      }
-    })();
-  }
-
-  function loadHistory(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||[]; }catch(e){ return []; } }
-  function saveHistory(list){ localStorage.setItem(LS_KEY, JSON.stringify(list.slice(0,50))); }
-
-  function setResult(code, url, isNew){
-    const short = "https://" + SHORT_DOMAIN + "/" + code;
-    lastShort = short;
-    document.getElementById("shortout").textContent = SHORT_DOMAIN + "/" + code;
-    document.getElementById("shortout").href = short;
-    document.getElementById("result").classList.add("show");
-    document.getElementById("clicks").textContent = "0";
-    renderQR(short);
-    if(isNew){
-      let list = loadHistory();
-      list = list.filter(x=>x.code!==code);
-      list.unshift({ code: code, url: url, short: short, when: Date.now() });
-      saveHistory(list);
+        inp.onkeydown = function (e) { if (e.key === 'Enter') attempt(); };
+      });
     }
-    document.getElementById("totalLinks").textContent = "…";
-    refreshHistory();
-  }
 
-  async function shorten(){
-    let url = document.getElementById("url").value.trim();
-    let code = document.getElementById("code").value.trim();
-    if(!url){ alert("Enter a URL 👆"); return; }
-    const title = document.getElementById("title").value.trim();
-    const pw = document.getElementById("pw").value;
-    const ex = document.getElementById("expiry").value;
-    const prompt = document.getElementById("prompt").checked;
+    function legacyRedirect(h) {
+      const dot = h.indexOf('.');
+      const code = dot > 0 ? h.slice(0, dot) : '';
+      const raw = unb64urlStr(dot > 0 ? h.slice(dot + 1) : h);
+      if (!raw) return false;
+      let target = null, meta = {};
+      const s = raw.trim();
+      if (s.charAt(0) === '{') {
+        try { meta = JSON.parse(s); target = meta.u; } catch (e) { }
+      } else {
+        target = s;
+        if (/^https?%3A/i.test(target)) { try { target = decodeURIComponent(target); } catch (e) { } }
+      }
+      if (!target || !/^https?:\/\//i.test(target)) return false;
+
+      (async function () {
+        if (meta.e && Date.now() > meta.e) {
+          showOverlay('<h3>⏰ Link expired</h3><p>This short link is no longer active.</p>');
+          return;
+        }
+        if (meta.p) {
+          const ok = await askPassword(meta);
+          if (!ok) return;
+        }
+        if (TRACK_URL) {
+          try {
+            fetch(TRACK_URL, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ code: code || target.slice(0, 30), url: target }), keepalive: true
+            });
+          } catch (e) { }
+        }
+        setTimeout(function () { location.replace(target); }, 120);
+      })();
+      return true;
+    }
+
+    function cleanHash() { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } }
+
+    function kvRedirect(code) {
+      curCode = code;
+      (async function () {
+        async function resolve(ph) {
+          try {
+            const r = await fetch(API + '/api/resolve', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ code: code, ph: ph || '' })
+            });
+            return await r.json();
+          } catch (e) { return { ok: false, error: 'network' }; }
+        }
+        let res = await resolve(curPh);
+        if (res.ok) {
+          curPh = curPh; // keep
+          if (TRACK_URL) {
+            try {
+              fetch(TRACK_URL, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: code, url: res.url }), keepalive: true
+              });
+            } catch (e) { }
+          }
+          setTimeout(function () { location.replace(res.url); }, 120);
+          return;
+        }
+        if (res.needPassword) {
+          curMeta = res;
+          curPh = '';
+          showOverlay('<h3>🔒 Password required</h3>' + (res.title ? '<p><b>' + esc(res.title) + '</b></p>' : '') +
+            '<p>Enter the password to open this link.</p>' +
+            '<input id="ovpw" type="password" placeholder="Password" autocomplete="off">' +
+            '<div class="err" id="ovErr">Wrong password — try again.</div>' +
+            '<button class="btn-primary" id="ovGo">Open link</button>');
+          const inp = document.getElementById('ovpw'); const err = document.getElementById('ovErr');
+          inp.focus();
+          async function attempt() {
+            const ph = await sha256hex(inp.value);
+            document.getElementById('ovGo').disabled = true;
+            const r2 = await resolve(ph);
+            document.getElementById('ovGo').disabled = false;
+            if (r2.ok) {
+              curPh = ph;
+              hideOverlay();
+              if (TRACK_URL) {
+                try {
+                  fetch(TRACK_URL, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: code, url: r2.url }), keepalive: true
+                  });
+                } catch (e) { }
+              }
+              setTimeout(function () { location.replace(r2.url); }, 120);
+            } else { err.style.display = 'block'; inp.value = ''; inp.focus(); }
+          }
+          document.getElementById('ovGo').onclick = attempt;
+          inp.onkeydown = function (e) { if (e.key === 'Enter') attempt(); };
+          return;
+        }
+        if (res.error === 'expired') {
+          showOverlay('<h3>⏰ Link expired</h3><p>This short link is no longer active.</p>');
+        } else if (res.error === 'not_found') {
+          showOverlay('<h3>🔗 Link not found</h3><p>This short link does not exist or was deleted.</p>');
+        } else {
+          showOverlay('<h3>⚠️ Error</h3><p>Could not load the link. Try again later.</p>');
+        }
+      })();
+    }
+
+    function loadHistory() { try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch (e) { return []; } }
+    function saveHistory(list) { localStorage.setItem(LS_KEY, JSON.stringify(list.slice(0, 50))); }
     const promptText = document.getElementById("promptText").value.trim();
     const fast = document.getElementById("promptFast").checked;
 
@@ -462,19 +963,17 @@
         alert(msgs[j.error] || ("Error: " + j.error));
         return;
       }
-      setResult(j.code, j.url, true);
-    }catch(e){
-      alert("Network error — Worker එකට connect වෙන්න බැරි වුණා.");
+      document.getElementById("totalLinks").textContent = "…";
+      refreshHistory();
     }
-  }
 
-  async function editLink(code, opts){
-    opts = opts || {};
-    const r = await fetch(API + "/api/links/" + encodeURIComponent(code), { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(opts) });
-    let j = {};
-    try{ j = await r.json(); }catch(e){}
-    return j;
-  }
+    async function shorten() {
+      let url = document.getElementById("url").value.trim();
+      let code = document.getElementById("code").value.trim();
+      if (!url) { alert("Enter a URL 👆"); return; }
+      const title = document.getElementById("title").value.trim();
+      const pw = document.getElementById("pw").value;
+      const ex = document.getElementById("expiry").value;
 
   async function openEdit(code){
     let list = loadHistory();
@@ -515,80 +1014,122 @@
       } else {
         const e = document.getElementById('edErr'); e.textContent = 'Error: ' + (j.error || 'unknown'); e.style.display = 'block';
       }
-    };
-  }
-
-  async function delLink(code){
-    if(!confirm("Delete " + SHORT_DOMAIN + "/" + code + " ?")) return;
-    try{
-      const r = await fetch(API + "/api/links/" + encodeURIComponent(code), { method:"DELETE" });
-      const j = await r.json();
-      if(j.ok || j.error === 'not_found'){
-        let list = loadHistory().filter(x=>x.code!==code);
-        saveHistory(list);
-        refreshHistory();
-        toast("Deleted 🗑");
-      } else alert("Error: " + j.error);
-    }catch(e){ alert("Network error"); }
-  }
-
-  async function refreshHistory(){
-    const wrap = document.getElementById("history");
-    const hlist = document.getElementById("hlist");
-    let links = [];
-    try{
-      const r = await fetch(API + "/api/links");
-      const j = await r.json();
-      if(j.ok && Array.isArray(j.links)) links = j.links;
-      else { hlist.innerHTML = '<div style="color:#e5484d;font-size:13px">KV ' + esc(j.error || 'error') + '</div>'; wrap.style.display = "block"; return; }
-    }catch(e){
-      hlist.innerHTML = '<div style="color:#e5484d;font-size:13px">Worker connect වෙන්නේ නෑ</div>'; wrap.style.display = "block"; return;
     }
-    document.getElementById("totalLinks").textContent = links.length;
-    if(!links.length){ wrap.style.display = "none"; return; }
-    wrap.style.display = "block";
-    hlist.innerHTML = links.map(function(x){
-      const short = "https://" + SHORT_DOMAIN + "/" + x.code;
-      const badges = (x.h ? ' 🔒' : '') + (x.prompt ? ' ⏳' : '') + (x.e && Date.now() > x.e ? ' ⏰' : '') + (x.t ? ' · ' + esc(x.t) : '');
-      return '<div class="hitem"><a href="' + short + '" target="_blank"><b>' + SHORT_DOMAIN + '/' + esc(x.code) + '</b>' + badges + ' → ' + esc(x.u) + '</a>' +
-        '<span class="cnum" title="clicks">👁 ' + (x.clicks || 0) + '</span>' +
-        '<span class="hbtn" onclick="openEdit(\'' + esc(x.code) + '\')" title="Edit">✏️</span>' +
-        '<span class="del" onclick="delLink(\'' + esc(x.code) + '\')" title="Delete">✕</span></div>';
-    }).join("");
-    const list = loadHistory();
-    list.forEach(function(x){ if(links.find(function(l){ return l.code === x.code; })) x.url = links.find(function(l){ return l.code === x.code; }).u; });
-    saveHistory(list);
-  }
 
-  function renderQR(text){
-    const box = document.getElementById("qrcode");
-    box.innerHTML = "";
-    new QRCode(box, { text:text, width:120, height:120, correctLevel:QRCode.CorrectLevel.M });
-  }
-  function downloadQR(){
-    const img = document.querySelector("#qrcode img") || document.querySelector("#qrcode canvas");
-    if(!img) return;
-    const src = img.tagName==="IMG" ? img.src : img.toDataURL("image/png");
-    const a = document.createElement("a"); a.href = src; a.download = "shortlink-qr.png"; a.click();
-  }
-  function copyShort(){
-    if(!lastShort) return;
-    navigator.clipboard.writeText(lastShort).then(function(){ toast("Copied! ✅"); });
-  }
-  function toast(msg){
-    const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
-    setTimeout(function(){ t.classList.remove("show"); }, 1500);
-  }
+    async function editLink(code, opts) {
+      opts = opts || {};
+      const r = await fetch(API + "/api/links/" + encodeURIComponent(code), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(opts) });
+      let j = {};
+      try { j = await r.json(); } catch (e) { }
+      return j;
+    }
 
-  (function route(){
-    if(location.hash.length <= 1) return;
-    const h = location.hash.slice(1);
-    if(h.indexOf('.') > 0){ if(legacyRedirect(h)) return; }
-    const code = decodeURIComponent(h).split('.')[0];
-    if(code) kvRedirect(code);
-  })();
+    async function openEdit(code) {
+      let list = loadHistory();
+      let rec = list.find(x => x.code === code) || { code: code, url: "" };
+      try {
+        const r = await fetch(API + "/api/links/" + encodeURIComponent(code));
+        const j = await r.json();
+        if (j.ok) { rec = { code: code, url: j.u || rec.url, title: j.t || "" }; }
+      } catch (e) { }
+      showOverlay('<h3>✏️ Edit link</h3><p><b>' + SHORT_DOMAIN + '/' + esc(code) + '</b></p>' +
+        '<input id="edUrl" placeholder="New target URL" value="' + esc(rec.url || '') + '">' +
+        '<input id="edTitle" placeholder="Title (optional)" value="' + esc(rec.title || '') + '">' +
+        '<input id="edPw" type="password" placeholder="New password (leave blank = keep)" autocomplete="new-password">' +
+        '<div class="err" id="edErr"></div>' +
+        '<button class="btn-primary" id="edSave">Save changes</button>' +
+        '<p style="margin-top:10px"><a href="#" id="edCancel" style="color:var(--muted);font-size:13px">Cancel</a></p>');
+      document.getElementById('edCancel').onclick = function (e) { e.preventDefault(); hideOverlay(); };
+      document.getElementById('edSave').onclick = async function () {
+        const opts = {};
+        const u = document.getElementById('edUrl').value.trim();
+        if (u && u !== rec.url) opts.url = u;
+        const t = document.getElementById('edTitle').value.trim();
+        if (t !== (rec.title || '')) opts.title = t;
+        const pw = document.getElementById('edPw').value;
+        if (pw) opts.password = pw;
+        const j = await editLink(code, opts);
+        if (j.ok) {
+          if (opts.url) { rec.url = j.url; const l = loadHistory(); const i = l.findIndex(x => x.code === code); if (i >= 0) { l[i].url = j.url; saveHistory(l); } }
+          hideOverlay(); refreshHistory(); toast("Saved ✅");
+        } else {
+          const e = document.getElementById('edErr'); e.textContent = 'Error: ' + (j.error || 'unknown'); e.style.display = 'block';
+        }
+      };
+    }
 
-  refreshHistory();
+    async function delLink(code) {
+      if (!confirm("Delete " + SHORT_DOMAIN + "/" + code + " ?")) return;
+      try {
+        const r = await fetch(API + "/api/links/" + encodeURIComponent(code), { method: "DELETE" });
+        const j = await r.json();
+        if (j.ok || j.error === 'not_found') {
+          let list = loadHistory().filter(x => x.code !== code);
+          saveHistory(list);
+          refreshHistory();
+          toast("Deleted 🗑");
+        } else alert("Error: " + j.error);
+      } catch (e) { alert("Network error"); }
+    }
+
+    async function refreshHistory() {
+      const wrap = document.getElementById("history");
+      const hlist = document.getElementById("hlist");
+      let links = [];
+      try {
+        const r = await fetch(API + "/api/links");
+        const j = await r.json();
+        if (j.ok && Array.isArray(j.links)) links = j.links;
+        else { hlist.innerHTML = '<div style="color:#e5484d;font-size:13px">KV ' + esc(j.error || 'error') + '</div>'; wrap.style.display = "block"; return; }
+      } catch (e) {
+        hlist.innerHTML = '<div style="color:#e5484d;font-size:13px">Worker connect වෙන්නේ නෑ</div>'; wrap.style.display = "block"; return;
+      }
+      document.getElementById("totalLinks").textContent = links.length;
+      if (!links.length) { wrap.style.display = "none"; return; }
+      wrap.style.display = "block";
+      hlist.innerHTML = links.map(function (x) {
+        const short = "https://" + SHORT_DOMAIN + "/" + x.code;
+        const badges = (x.h ? ' 🔒' : '') + (x.e && Date.now() > x.e ? ' ⏰' : '') + (x.t ? ' · ' + esc(x.t) : '');
+        return '<div class="hitem"><a href="' + short + '" target="_blank"><b>' + SHORT_DOMAIN + '/' + esc(x.code) + '</b>' + badges + ' → ' + esc(x.u) + '</a>' +
+          '<span class="cnum" title="clicks">👁 ' + (x.clicks || 0) + '</span>' +
+          '<span class="hbtn" onclick="openEdit(\'' + esc(x.code) + '\')" title="Edit">✏️</span>' +
+          '<span class="del" onclick="delLink(\'' + esc(x.code) + '\')" title="Delete">✕</span></div>';
+      }).join("");
+      const list = loadHistory();
+      list.forEach(function (x) { if (links.find(function (l) { return l.code === x.code; })) x.url = links.find(function (l) { return l.code === x.code; }).u; });
+      saveHistory(list);
+    }
+
+    function renderQR(text) {
+      const box = document.getElementById("qrcode");
+      box.innerHTML = "";
+      new QRCode(box, { text: text, width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M });
+    }
+    function downloadQR() {
+      const img = document.querySelector("#qrcode img") || document.querySelector("#qrcode canvas");
+      if (!img) return;
+      const src = img.tagName === "IMG" ? img.src : img.toDataURL("image/png");
+      const a = document.createElement("a"); a.href = src; a.download = "shortlink-qr.png"; a.click();
+    }
+    function copyShort() {
+      if (!lastShort) return;
+      navigator.clipboard.writeText(lastShort).then(function () { toast("Copied! ✅"); });
+    }
+    function toast(msg) {
+      const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+      setTimeout(function () { t.classList.remove("show"); }, 1500);
+    }
+
+    (function route() {
+      if (location.hash.length <= 1) return;
+      const h = location.hash.slice(1);
+      if (h.indexOf('.') > 0) { if (legacyRedirect(h)) return; }
+      const code = decodeURIComponent(h).split('.')[0];
+      if (code) kvRedirect(code);
+    })();
+
+    refreshHistory();
   </script>
 </body>
+
 </html>
