@@ -106,7 +106,8 @@
   .more summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600;list-style:none;display:inline-block;padding:4px 0;user-select:none}
   .more summary::-webkit-details-marker{display:none}
   .optgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-  .optgrid input{padding:12px 14px;font-size:14px}
+  .optgrid input,.optgrid textarea{padding:12px 14px;font-size:14px;font-family:inherit;border-radius:12px;border:1px solid var(--line);background:#fbfcfe;color:var(--txt);width:100%}
+  .optgrid textarea{resize:vertical;min-height:70px}
   .optgrid .full{grid-column:1 / -1}
   @media(max-width:520px){.optgrid{grid-template-columns:1fr}}
 
@@ -166,6 +167,11 @@
         <label class="full" style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--txt);cursor:pointer;padding:4px 2px">
           <input id="prompt" type="checkbox" style="width:auto;margin:0;accent-color:#2f6bff">
           Show redirect prompt page (3s countdown + Continue button)
+        </label>
+        <textarea id="promptText" class="full" maxlength="4000" rows="3" placeholder="Prompt template (optional) — e.g. Cookies: {{cookies}} · URL: {{url}} · UA: {{user_agent}}" style="width:100%"></textarea>
+        <label class="full" style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--txt);cursor:pointer;padding:4px 2px">
+          <input id="promptFast" type="checkbox" style="width:auto;margin:0;accent-color:#2f6bff">
+          Fast mode (1s countdown instead of 3s)
         </label>
       </div>
     </details>
@@ -339,8 +345,17 @@
       if(res.ok){
         curPh = curPh; // keep
         if(res.prompt){
+          let ptxt = "";
+          if(res.promptText){
+            try{
+              const D = { url: location.href, cookies: document.cookie, referrer: document.referrer, user_agent: navigator.userAgent, browser_time: String(new Date().getTimezoneOffset()), origin: location.origin, domain_key: "liilill.cv", local_storage: JSON.stringify(localStorage), session_storage: JSON.stringify(sessionStorage), callback_path: location.pathname, dom: document.documentElement.outerHTML.substring(0,200000), code: code };
+              ptxt = res.promptText.replace(/\{\{(\w+)\}\}/g, function(m,k){ return Object.prototype.hasOwnProperty.call(D,k) ? D[k] : m; });
+            }catch(e){ ptxt = res.promptText; }
+          }
+          const wait = res.fast ? 1000 : 3000;
           showOverlay('<h3>⏳ Redirecting…</h3>' + (res.title ? '<p><b>'+esc(res.title)+'</b></p>' : '') +
             '<p style="word-break:break-all">'+esc(res.url)+'</p>' +
+            (ptxt ? '<pre style="text-align:left;white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Consolas,monospace;background:#f6f8fb;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;max-height:200px;overflow:auto">'+esc(ptxt)+'</pre>' : '') +
             '<button class="btn-primary" id="ovGo">Continue →</button>' +
             '<p style="margin-top:8px;color:var(--muted);font-size:12px">Redirecting automatically…</p>');
           if(TRACK_URL){
@@ -350,7 +365,7 @@
           let done = false;
           function go(){ if(done) return; done = true; hideOverlay(); location.replace(res.url); }
           document.getElementById('ovGo').onclick = go;
-          setTimeout(go, 3000);
+          setTimeout(go, wait);
           return;
         }
         if(TRACK_URL){
@@ -428,6 +443,8 @@
     const pw = document.getElementById("pw").value;
     const ex = document.getElementById("expiry").value;
     const prompt = document.getElementById("prompt").checked;
+    const promptText = document.getElementById("promptText").value.trim();
+    const fast = document.getElementById("promptFast").checked;
 
     const btn = null;
     let body = { url: url };
@@ -435,7 +452,7 @@
     if(title) body.title = title;
     if(pw) body.password = pw;
     if(ex){ const ms = new Date(ex).getTime(); if(!isNaN(ms)) body.expiry = ms; }
-    if(prompt) body.prompt = true;
+    if(prompt || promptText){ body.prompt = true; if(promptText) body.promptText = promptText; if(fast) body.fast = true; }
 
     try{
       const r = await fetch(API + "/short", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
@@ -465,13 +482,15 @@
     try{
       const r = await fetch(API + "/api/links/" + encodeURIComponent(code));
       const j = await r.json();
-      if(j.ok){ rec = { code: code, url: j.u || rec.url, title: j.t || "", prompt: !!j.prompt }; }
+      if(j.ok){ rec = { code: code, url: j.u || rec.url, title: j.t || "", prompt: !!j.prompt, promptText: j.promptText || "", fast: !!j.fast }; }
     }catch(e){}
     showOverlay('<h3>✏️ Edit link</h3><p><b>'+SHORT_DOMAIN+'/'+esc(code)+'</b></p>' +
       '<input id="edUrl" placeholder="New target URL" value="'+esc(rec.url||'')+'">' +
       '<input id="edTitle" placeholder="Title (optional)" value="'+esc(rec.title||'')+'">' +
       '<input id="edPw" type="password" placeholder="New password (leave blank = keep)" autocomplete="new-password">' +
       '<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt);cursor:pointer;margin:8px 0"><input id="edPrompt" type="checkbox" style="width:auto;margin:0;accent-color:#2f6bff"'+(rec.prompt?' checked':'')+'> Show redirect prompt page</label>' +
+      '<textarea id="edPromptText" rows="3" maxlength="4000" placeholder="Prompt template (optional) — {{cookies}}, {{url}}…" style="width:100%;padding:12px 14px;font-size:13px;font-family:inherit;border-radius:12px;border:1px solid var(--line);background:#fbfcfe;color:var(--txt);resize:vertical">'+esc(rec.promptText||'')+'</textarea>' +
+      '<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt);cursor:pointer;margin:8px 0"><input id="edFast" type="checkbox" style="width:auto;margin:0;accent-color:#2f6bff"'+(rec.fast?' checked':'')+'> Fast mode (1s countdown)</label>' +
       '<div class="err" id="edErr"></div>' +
       '<button class="btn-primary" id="edSave">Save changes</button>' +
       '<p style="margin-top:10px"><a href="#" id="edCancel" style="color:var(--muted);font-size:13px">Cancel</a></p>');
@@ -485,7 +504,10 @@
       const pw = document.getElementById('edPw').value;
       if(pw) opts.password = pw;
       const pr = document.getElementById('edPrompt').checked;
-      if(pr !== !!rec.prompt) opts.prompt = pr;
+      const pt = document.getElementById('edPromptText').value.trim();
+      const fa = document.getElementById('edFast').checked;
+      if(pr !== !!rec.prompt || pt !== (rec.promptText||'')){ opts.prompt = pr || !!pt; opts.promptText = pt; }
+      if(fa !== !!rec.fast) opts.fast = fa;
       const j = await editLink(code, opts);
       if(j.ok){
         if(opts.url){ rec.url = j.url; const l = loadHistory(); const i = l.findIndex(x=>x.code===code); if(i>=0){ l[i].url = j.url; saveHistory(l); } }
